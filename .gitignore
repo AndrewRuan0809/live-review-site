@@ -1,0 +1,12 @@
+# 禁止将大体积视频和系统垃圾文件推入 GitHub
+*.mp4
+*.MP4
+*.mov
+*.MOV
+*.mkv
+*.avi
+.DS_Store
+Thumbs.db
+__pycache__/
+*.pyc
+scripts/
