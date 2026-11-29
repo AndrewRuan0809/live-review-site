@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>直播素材直传工作台 · 抖音直播复盘系统</title>
+<style>
+:root{
+  --ink:#2f2c26;--muted:#6f6a5f;--line:#e6e0d3;--paper:#faf8f3;--card:#ffffff;
+  --acc:#a8792a;--red:#b5624a;--red-bg:#fdf2ef;--green:#567a38;--green-bg:#f2f8ec;
+  --blue:#4c6b8a;--soft:#fdf8ec;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.65 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;min-height:100vh}
+.header{height:48px;border-bottom:1px solid var(--line);background:#faf8f3;padding:0 20px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:20}
+.brand{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14.5px}
+.brand i{width:17px;height:17px;border-radius:5px;background:var(--acc);display:inline-block}
+.back-btn{border:1px solid var(--line);background:#fff;color:#4a463c;border-radius:8px;padding:4px 12px;font-size:12.5px;text-decoration:none;transition:.12s}
+.back-btn:hover{border-color:var(--acc);color:var(--acc)}
+.wrap{max-width:860px;margin:24px auto 60px;padding:0 18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 22px;margin-bottom:16px;box-shadow:0 2px 10px rgba(47,44,38,.03)}
+h1{font-size:20px;margin:0 0 6px}
+.sub{font-size:12.5px;color:var(--muted);margin:0 0 14px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.field{display:flex;flex-direction:column;gap:5px;flex:1;min-width:210px}
+.field label{font-size:12px;font-weight:700;color:#4a463c}
+.field input,.field select{border:1px solid var(--line);border-radius:9px;padding:8px 12px;font-size:13.5px;color:var(--ink);background:#fff;outline:none}
+.field input:focus,.field select:focus{border-color:var(--acc);box-shadow:0 0 0 3px rgba(168,121,42,.1)}
+.btn{border:1px solid var(--acc);background:var(--acc);color:#fff;border-radius:9px;padding:8px 16px;font-size:13px;font-weight:600;cursor:pointer;transition:.12s}
+.btn:hover{filter:brightness(1.05)}
+.btn.ghost{background:#fff;color:#5b564a;border-color:var(--line)}
+.btn.ghost:hover{border-color:var(--acc);color:var(--acc)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.status-bar{margin-top:10px;font-size:12.4px;padding:8px 12px;border-radius:8px;display:none}
+.status-bar.ok{display:block;background:var(--green-bg);color:#2e4a1b;border:1px solid #c6d9b4}
+.status-bar.err{display:block;background:var(--red-bg);color:#823522;border:1px solid #ecc6b8}
+.status-bar.info{display:block;background:var(--soft);color:#6d4e16;border:1px solid #ebd7aa}
+.dropzone{border:2px dashed #d5c7aa;border-radius:14px;background:#fdfcf8;padding:38px 20px;text-align:center;cursor:pointer;transition:.15s}
+.dropzone:hover,.dropzone.over{border-color:var(--acc);background:#fffdf4}
+.dropzone .ico{font-size:34px;margin-bottom:6px}
+.dropzone .t1{font-size:15px;font-weight:700;color:var(--ink)}
+.dropzone .t2{font-size:12.3px;color:var(--muted);margin-top:4px}
+.list{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.item{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:#fff}
+.item-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.item-name{font-weight:700;font-size:13.2px;word-break:break-all}
+.item-meta{font-size:11.8px;color:var(--muted)}
+.prog-trk{height:8px;background:#f0ebe0;border-radius:6px;overflow:hidden;margin:8px 0 6px}
+.prog-bar{height:100%;width:0%;background:var(--acc);border-radius:6px;transition:width .15s}
+.prog-bar.done{background:var(--green)}
+.prog-bar.err{background:var(--red)}
+.item-ft{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px}
+.copy-btn{border:1px solid #c6d9b4;background:var(--green-bg);color:#2e4a1b;border-radius:6px;padding:2px 9px;font-size:11.5px;cursor:pointer;font-weight:600}
+.copy-btn:hover{background:#567a38;color:#fff}
+.note{background:var(--soft);border:1px solid #efe3c8;border-radius:10px;padding:11px 14px;font-size:12.2px;color:#5a4620;line-height:1.68}
+</style>
+</head>
+<body>
+<div class="header">
+  <div class="brand"><i></i>抖音直播复盘系统 · 团队素材直传工作台</div>
+  <a class="back-btn" href="./">← 返回复盘主页</a>
+</div>
+
+<div class="wrap">
+  <div class="card">
+    <h1>📤 直播素材拖拽直传</h1>
+    <p class="sub">无需安装客户端 · 支持数 GB 大视频自动分片上传与进度显示 · 上传凭证 15 分钟自动过期、仅限写入</p>
+
+    <div class="row" style="align-items:flex-end">
+      <div class="field">
+        <label for="pwdInput">团队上传口令（本机自动记住，不用每次输入）</label>
+        <input id="pwdInput" type="password" placeholder="请输入团队上传口令">
+      </div>
+      <div class="field" style="max-width:260px">
+        <label for="prefixSelect">上传目标目录</label>
+        <select id="prefixSelect">
+          <option value="raw_uploads/">raw_uploads/（新录屏 · 待分析素材）</option>
+          <option value="videos/">videos/（已压缩 · 网站在线播放）</option>
+        </select>
+      </div>
+      <button class="btn" id="verifyBtn" onclick="verifyPassword()">验证口令</button>
+    </div>
+    <div id="statusBar" class="status-bar"></div>
+  </div>
+
+  <div class="card">
+    <div id="dropzone" class="dropzone" onclick="document.getElementById('fileInput').click()">
+      <div class="ico">🎬</div>
+      <div class="t1">将 MP4 / MOV 直播视频直接拖拽到这里，或点击选择文件</div>
+      <div class="t2">支持同时拖入多个文件 · 自动走腾讯云 COS 广州节点分片直传</div>
+      <input id="fileInput" type="file" multiple accept="video/*,.mp4,.MP4,.mov,.MOV" style="display:none">
+    </div>
+    <div id="fileList" class="list"></div>
+  </div>
+
+  <div class="note">
+    <b>使用提示：</b><br>
+    1. <b>新录屏待分析</b>请传到 <code>raw_uploads/</code>；<b>已压缩好给网页播放的成品视频</b>请传到 <code>videos/</code>（保持原文件名不变）。<br>
+    2. 上传过程中请勿关闭当前标签页；若口令错误或提示跨域拦截，请联系管理员检查 EdgeOne 环境变量与 COS 跨域（CORS）设置。
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/cos-js-sdk-v5/dist/cos-js-sdk-v5.min.js"
+        onerror="var s=document.createElement('script');s.src='https://unpkg.com/cos-js-sdk-v5/dist/cos-js-sdk-v5.min.js';document.head.appendChild(s);"></script>
+<script>
+const PWD_KEY = "live_review_upload_pwd_v1";
+const pwdInput = document.getElementById("pwdInput");
+const prefixSelect = document.getElementById("prefixSelect");
+const statusBar = document.getElementById("statusBar");
+const dropzone = document.getElementById("dropzone");
+const fileInput = document.getElementById("fileInput");
+const fileList = document.getElementById("fileList");
+
+// 恢复记住的口令
+try {
+  const saved = localStorage.getItem(PWD_KEY);
+  if (saved) pwdInput.value = saved;
+} catch (_) {}
+
+function setStatus(type, msg) {
+  statusBar.className = "status-bar " + type;
+  statusBar.textContent = msg;
+}
+
+function fmtSize(bytes) {
+  if (bytes >= 1024 * 1024 * 1024) return (bytes / 1024 / 1024 / 1024).toFixed(2) + " GB";
+  if (bytes >= 1024 * 1024) return (bytes / 1024 / 1024).toFixed(1) + " MB";
+  return (bytes / 1024).toFixed(0) + " KB";
+}
+
+function esc(s) {
+  return String(s || "").replace(/[&<>"']/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+}
+
+async function fetchSTS(prefix) {
+  const password = pwdInput.value.trim();
+  if (!password) throw new Error("请先输入团队上传口令");
+  const res = await fetch("/api/cos-sts", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ password, prefix }),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok || !data.ok) {
+    throw new Error(data.error || `获取上传凭证失败 (HTTP ${res.status})`);
+  }
+  try { localStorage.setItem(PWD_KEY, password); } catch (_) {}
+  return data;
+}
+
+async function verifyPassword() {
+  const btn = document.getElementById("verifyBtn");
+  btn.disabled = true;
+  setStatus("info", "正在验证口令并向腾讯云申请 15 分钟临时上传凭证...");
+  try {
+    const sts = await fetchSTS(prefixSelect.value);
+    setStatus("ok", `✅ 验证成功！已连接存储桶 ${sts.bucket}（目标目录：${sts.prefix}），现在可以直接拖拽视频上传。`);
+  } catch (e) {
+    setStatus("err", "❌ " + e.message);
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+function copyText(txt, btn) {
+  navigator.clipboard.writeText(txt).then(() => {
+    const old = btn.textContent;
+    btn.textContent = "✓ 已复制";
+    setTimeout(() => btn.textContent = old, 1500);
+  });
+}
+
+async function handleFiles(files) {
+  if (!files || !files.length) return;
+  if (typeof COS === "undefined") {
+    setStatus("err", "❌ 腾讯云上传 SDK 尚未加载完成，请刷新页面重试");
+    return;
+  }
+  const prefix = prefixSelect.value;
+  let sts;
+  try {
+    setStatus("info", "正在申请临时上传凭证...");
+    sts = await fetchSTS(prefix);
+    setStatus("ok", `✅ 凭证已就绪，开始上传 ${files.length} 个文件至 ${sts.prefix}`);
+  } catch (e) {
+    setStatus("err", "❌ " + e.message);
+    return;
+  }
+
+  const cos = new COS({
+    getAuthorization: function (options, callback) {
+      callback({
+        TmpSecretId: sts.credentials.TmpSecretId,
+        TmpSecretKey: sts.credentials.TmpSecretKey,
+        SecurityToken: sts.credentials.Token,
+        StartTime: sts.startTime,
+        ExpiredTime: sts.expiredTime,
+      });
+    },
+  });
+
+  for (const file of Array.from(files)) {
+    const key = sts.prefix + file.name;
+    const item = document.createElement("div");
+    item.className = "item";
+    item.innerHTML = `
+      <div class="item-top">
+        <span class="item-name">${esc(file.name)}</span>
+        <span class="item-meta">${fmtSize(file.size)} · 目标：<code>${esc(sts.prefix)}</code></span>
+      </div>
+      <div class="prog-trk"><div class="prog-bar"></div></div>
+      <div class="item-ft"><span class="st">准备分片上传...</span><span class="act"></span></div>
+    `;
+    fileList.prepend(item);
+
+    const bar = item.querySelector(".prog-bar");
+    const st = item.querySelector(".st");
+    const act = item.querySelector(".act");
+
+    await new Promise((resolve) => {
+      cos.uploadFile(
+        {
+          Bucket: sts.bucket,
+          Region: sts.region,
+          Key: key,
+          Body: file,
+          SliceSize: 1024 * 1024 * 5, // 超过 5MB 自动分片并发上传
+          onProgress: function (p) {
+            const pct = Math.round((p.percent || 0) * 100);
+            const spd = p.speed ? (p.speed / 1024 / 1024).toFixed(2) + " MB/s" : "";
+            bar.style.width = pct + "%";
+            st.textContent = `上传中 ${pct}% ${spd ? "· " + spd : ""}`;
+          },
+        },
+        function (err, data) {
+          if (err) {
+            bar.classList.add("err");
+            st.style.color = "#9b4530";
+            st.textContent = "❌ 上传失败：" + (err.message || JSON.stringify(err));
+          } else {
+            bar.style.width = "100%";
+            bar.classList.add("done");
+            const url = `https://${sts.bucket}.cos.${sts.region}.myqcloud.com/${encodeURIComponent(key).replace(/%2F/g, "/")}`;
+            st.style.color = "#426427";
+            st.textContent = "✅ 上传成功";
+            act.innerHTML = `
+              <button class="copy-btn" onclick="copyText('${esc(file.name)}', this)">复制文件名</button>
+              <button class="copy-btn" style="margin-left:5px" onclick="copyText('${esc(url)}', this)">复制链接</button>
+            `;
+          }
+          resolve();
+        }
+      );
+    });
+  }
+}
+
+fileInput.addEventListener("change", (e) => {
+  handleFiles(e.target.files);
+  fileInput.value = "";
+});
+dropzone.addEventListener("dragover", (e) => { e.preventDefault(); dropzone.classList.add("over"); });
+dropzone.addEventListener("dragleave", () => dropzone.classList.remove("over"));
+dropzone.addEventListener("drop", (e) => {
+  e.preventDefault();
+  dropzone.classList.remove("over");
+  handleFiles(e.dataTransfer.files);
+});
+</script>
+</body>
+</html>
