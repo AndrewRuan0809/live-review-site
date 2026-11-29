@@ -8,7 +8,7 @@ window.__LIGHTING_KB = {
   },
   "kpis": [
     {
-      "val": "31 场 · 多帧",
+      "val": "34 场 · 多帧",
       "color": "#2e8b7a",
       "label": "每场 3–6 帧中位数 + YCbCr 去黑发纯肤测光"
     },
@@ -25,7 +25,7 @@ window.__LIGHTING_KB = {
     {
       "val": "3 页签分离",
       "color": "#4c6b8a",
-      "label": "31 场单页统一拆为「话术 / 情绪 / 场景」"
+      "label": "34 场单页统一拆为「话术 / 情绪 / 场景」"
     }
   ],
   "four_steps": [
@@ -1868,6 +1868,9 @@ window.__LIGHTING_KB = {
     }
   ],
   "featured_sids": [
+    "34",
+    "33",
+    "32",
     "24",
     "04",
     "23",
@@ -6607,6 +6610,456 @@ window.__LIGHTING_KB = {
         "material": "主品：Caltrate 钙尔奇粉钙（600mg钙+800IU VD3）；多帧高光溢出 8.73%。面料/包装质感显微判据待补充。",
         "host_look": "头部知性达人刘媛媛与男搭档双人同框，高举大号粉白对比手卡强互动节奏（服装：牛仔衬衫配白T / 白色休闲衬衫，景别：双人中景）。妆造×场景匹配细则待补充。",
         "props_sticker": "贴片密度档位：2（UI/贴片占 60.7%）；画面速评：KT板+实物对比天花板：手举「1粒钙≈6瓶牛奶/21枚鸡蛋」超大换算板+桌摆真牛奶真鸡蛋真三文鱼，8000+在线强势承接。"
+      }
+    },
+    "32": {
+      "sid": "32",
+      "name": "彩虹夫妇·万益蓝·1129",
+      "product": "万益蓝 WONDERLAB 益生菌（200亿活菌）+ 膳食纤维压片糖果",
+      "crowd": "爱吃甜食/重口味/熬夜久坐的身材管理与肠道养护人群",
+      "scene": "超头部达人品牌专场（彩虹夫妇直播间）",
+      "tier": "待调优档（背景偏暗/饱和偏高）",
+      "tier_cls": "r",
+      "orders_pm": 8.86,
+      "gap_rate_pct": 15.6,
+      "biz_stat": "8.9 单/分 · 16% 空窗",
+      "orig_img": "keyframes/33/01_smile.jpg",
+      "f1_mask_img": "lighting_verify/32_f1_mask.jpg",
+      "clean_img": "lighting_verify/32_clean.jpg",
+      "clean_w": 502,
+      "clean_h": 517,
+      "ui_mask_pct": 59.1,
+      "clean_area_pct": 40.9,
+      "n_frames_used": 5,
+      "bg_type": "blue_brand",
+      "bg_desc": "蓝白万益蓝品牌展墙+货品堆头+正面均匀主光",
+      "filters_triggered": [
+        "F1 裁除 59.1% UI/贴片（5帧中位数聚合）",
+        "F2+皮肤掩码：YCbCr 纯肤提取（已剔除黑发/衣领/手卡干扰）",
+        "F4 磨皮美颜面部高光降权"
+      ],
+      "pixel_metrics": {
+        "clean_lum": 133.0,
+        "face_lum": 149.0,
+        "bg_lum": 127.0,
+        "bg_sat": 65.9,
+        "contrast": 2.06,
+        "clip_pct": 0.11,
+        "dark_pct": 7.19,
+        "warmth_clean": -1.0,
+        "warmth_face": 53.0,
+        "warmth_bg": -86.0,
+        "color_split": 139.0,
+        "grad_p90": 61.9
+      },
+      "l1_annotations": [
+        {
+          "type": "warn",
+          "box": [
+            4,
+            6,
+            26,
+            36
+          ],
+          "lx": 4,
+          "ly": 10,
+          "title": "高饱和偏红/花背景",
+          "sub": "5帧背亮 127.0 · 背饱 65.9"
+        },
+        {
+          "type": "warn",
+          "box": [
+            16,
+            11,
+            68,
+            51
+          ],
+          "lx": 4,
+          "ly": 50,
+          "title": "纯肤亮度 偏暗(149)",
+          "sub": "YCbCr去黑发纯肤亮 149.0 · 肤光比 2.06"
+        },
+        {
+          "type": "good",
+          "box": [
+            56,
+            48,
+            38,
+            42
+          ],
+          "lx": 4,
+          "ly": 84,
+          "title": "高光溢出 0.11%",
+          "sub": "整体高光控制克制无死白"
+        }
+      ],
+      "l3_spatial": {
+        "bg_type": "blue_brand",
+        "bg_label": "蓝白万益蓝品牌展墙+货品堆头+正面均匀主光",
+        "key_pos": "front_center",
+        "key_label": "较可信推测：正面均匀主光（纯肤左右差 -3）",
+        "key_sub": "依据(5帧)：纯肤亮 149 · 肤光比 2.06",
+        "fill_label": "可能次光/环境反射：棚内漫反射与辅光补亮（强度未标定）",
+        "bg_glow": true,
+        "unknown_label": "不确定项：F1 剔除 59.1% 贴片后地面投影不可见；无现场测光与 Z 轴标定"
+      },
+      "fields": {
+        "input_valid": {
+          "val": "达标（40.9% 纯净区 · 5帧聚合）",
+          "cls": "g"
+        },
+        "key_light_dir": {
+          "val": "正面均匀主光（纯肤左右差 -3）",
+          "cls": "g"
+        },
+        "light_quality": {
+          "val": "柔光自然（纯肤光比 2.06）",
+          "cls": "g"
+        },
+        "color_temp": {
+          "val": "偏暖（纯肤 +53.0）",
+          "cls": "g"
+        },
+        "contrast_ratio": {
+          "val": "层次适中（纯肤 2.06）",
+          "cls": "g"
+        },
+        "bg_gradient_cause": {
+          "val": "中/高饱和布景（背亮 127 · 饱和 66）",
+          "cls": "y"
+        },
+        "bg_self_luminous": {
+          "val": "局部红金强饱和反光",
+          "cls": "y"
+        },
+        "horizon_masked": {
+          "val": "未拍到地面（弹幕/商品卡覆盖）",
+          "cls": ""
+        },
+        "face_plastic_glare": {
+          "val": "美颜降权不判（F4 触发）",
+          "cls": "y"
+        },
+        "highlight_clipping": {
+          "val": "控制良好（0.11%）",
+          "cls": "g"
+        },
+        "fill_or_rim_dir": {
+          "val": "正面辅光补亮",
+          "cls": "g"
+        },
+        "shadow_cuts_face": {
+          "val": "否（正面柔光无切脸硬影）",
+          "cls": "g"
+        }
+      },
+      "verdict": "注意：背景色彩饱和度偏高（65.9），易产生视觉压迫与环境反色；纯皮肤亮度 149.0 略保守，可微补正面柔光抬升通透感。",
+      "fix": "建议压低背景大面积高饱和红/花贴片占比，保持主播正面柔光提亮面部通透感。",
+      "scene_other_4": {
+        "color": "5帧背景饱和度 65.9、纯净区饱和度 31.8（蓝白万益蓝品牌展墙+货品堆头+正面均匀主光）。",
+        "material": "主品：万益蓝 WONDERLAB 益生菌（200亿活菌）+ 膳食纤维压片糖果；多帧高光溢出 0.11%。",
+        "host_look": "戴黑框眼镜短发青年男主播，干练利落，善用饮食痛点六宫格手卡（服装：浅灰拼黑拉链卫衣+牛仔裤，景别：中景站播）。",
+        "props_sticker": "贴片密度档位：2（UI/贴片占 59.1%）；画面速评：蓝白品牌堆头+大号饮食痛点六宫格手卡，顶部大促贴片偏多，6000+高在线强承接"
+      }
+    },
+    "33": {
+      "sid": "33",
+      "name": "任真姐·PINSET小胶囊·1129",
+      "product": "PINSET 1+1 内外小胶囊（液体+片剂双舱）",
+      "crowd": "抗衰女性/追求马甲线与轻盈体态的高客单身材管理女性",
+      "scene": "个人IP极简高客单专场（保健食品榜第1）",
+      "tier": "稳健档（可微调背景/反色）",
+      "tier_cls": "y",
+      "orders_pm": 28.3,
+      "gap_rate_pct": 0.0,
+      "biz_stat": "28.3 单/分 · 0% 零空窗",
+      "orig_img": "keyframes/34/01_smile.jpg",
+      "f1_mask_img": "lighting_verify/33_f1_mask.jpg",
+      "clean_img": "lighting_verify/33_clean.jpg",
+      "clean_w": 497,
+      "clean_h": 705,
+      "ui_mask_pct": 44.7,
+      "clean_area_pct": 55.3,
+      "n_frames_used": 5,
+      "bg_type": "white_studio",
+      "bg_desc": "极简浅灰木纹纯墙+无贴片干净柔光棚",
+      "filters_triggered": [
+        "F1 裁除 44.7% UI/贴片（5帧中位数聚合）",
+        "F2+皮肤掩码：YCbCr 纯肤提取（已剔除黑发/衣领/手卡干扰）",
+        "F4 磨皮美颜面部高光降权"
+      ],
+      "pixel_metrics": {
+        "clean_lum": 157.0,
+        "face_lum": 166.0,
+        "bg_lum": 134.0,
+        "bg_sat": 7.1,
+        "contrast": 1.77,
+        "clip_pct": 0.01,
+        "dark_pct": 2.24,
+        "warmth_clean": 23.0,
+        "warmth_face": 38.0,
+        "warmth_bg": 8.0,
+        "color_split": 29.0,
+        "grad_p90": 16.0
+      },
+      "l1_annotations": [
+        {
+          "type": "mid",
+          "box": [
+            4,
+            6,
+            26,
+            36
+          ],
+          "lx": 4,
+          "ly": 10,
+          "title": "中性亮度背景墙",
+          "sub": "5帧背亮 134.0 · 背饱 7.1"
+        },
+        {
+          "type": "good",
+          "box": [
+            16,
+            6,
+            68,
+            56
+          ],
+          "lx": 4,
+          "ly": 50,
+          "title": "纯肤亮度 通透(166)",
+          "sub": "YCbCr去黑发纯肤亮 166.0 · 肤光比 1.77"
+        },
+        {
+          "type": "good",
+          "box": [
+            56,
+            48,
+            38,
+            42
+          ],
+          "lx": 4,
+          "ly": 84,
+          "title": "高光溢出 0.01%",
+          "sub": "整体高光控制克制无死白"
+        }
+      ],
+      "l3_spatial": {
+        "bg_type": "white_studio",
+        "bg_label": "极简浅灰木纹纯墙+无贴片干净柔光棚",
+        "key_pos": "front_right",
+        "key_label": "较可信推测：侧前偏右（纯肤左右差 -36）",
+        "key_sub": "依据(5帧)：纯肤亮 166 · 肤光比 1.77",
+        "fill_label": "可能次光/环境反射：棚内漫反射与辅光补亮（强度未标定）",
+        "bg_glow": false,
+        "unknown_label": "不确定项：F1 剔除 44.7% 贴片后地面投影不可见；无现场测光与 Z 轴标定"
+      },
+      "fields": {
+        "input_valid": {
+          "val": "达标（55.3% 纯净区 · 5帧聚合）",
+          "cls": "g"
+        },
+        "key_light_dir": {
+          "val": "侧前偏右（纯肤左右差 -36）",
+          "cls": "g"
+        },
+        "light_quality": {
+          "val": "柔光自然（纯肤光比 1.77）",
+          "cls": "g"
+        },
+        "color_temp": {
+          "val": "偏暖（纯肤 +38.0）",
+          "cls": "g"
+        },
+        "contrast_ratio": {
+          "val": "层次适中（纯肤 1.77）",
+          "cls": "g"
+        },
+        "bg_gradient_cause": {
+          "val": "中/高饱和布景（背亮 134 · 饱和 7）",
+          "cls": "y"
+        },
+        "bg_self_luminous": {
+          "val": "否（实体墙/展架）",
+          "cls": "g"
+        },
+        "horizon_masked": {
+          "val": "未拍到地面（弹幕/商品卡覆盖）",
+          "cls": ""
+        },
+        "face_plastic_glare": {
+          "val": "美颜降权不判（F4 触发）",
+          "cls": "y"
+        },
+        "highlight_clipping": {
+          "val": "控制良好（0.01%）",
+          "cls": "g"
+        },
+        "fill_or_rim_dir": {
+          "val": "正面辅光补亮",
+          "cls": "g"
+        },
+        "shadow_cuts_face": {
+          "val": "否（正面柔光无切脸硬影）",
+          "cls": "g"
+        }
+      },
+      "verdict": "背景亮度中位 134.0、饱和度 7.1，处于中性区间；纯皮肤亮度通透（去黑发中位 166.0），面部清晰度良好。",
+      "fix": "可适度提亮背景墙灯或减少顶部遮挡，进一步拉升通透度。",
+      "scene_other_4": {
+        "color": "5帧背景饱和度 7.1、纯净区饱和度 13.3（极简浅灰木纹纯墙+无贴片干净柔光棚）。",
+        "material": "主品：PINSET 1+1 内外小胶囊（液体+片剂双舱）；多帧高光溢出 0.01%。",
+        "host_look": "精致高颜值马甲线女主播，黑半框眼镜配红唇与金属耳环，强视觉说服力（服装：浅灰 alo 露腰运动吊带+黑色高腰裤，景别：中近景站播）。",
+        "props_sticker": "贴片密度档位：0（UI/贴片占 44.7%）；画面速评：极简浅灰木纹墙零花哨贴片，主播亲自展示马甲线身材背书+大号清晰服用方法手卡"
+      }
+    },
+    "34": {
+      "sid": "34",
+      "name": "东方甄选·辅酶Q10·1129",
+      "product": "EastBuy 东方甄选自营澳洲原产辅酶Q10（200mg/粒·90粒/瓶）",
+      "crowd": "25岁以上作息不规律/熬夜加班白领与家庭护心人群",
+      "scene": "头部机构自营知识型专场（东方甄选·小七）",
+      "tier": "稳健档（可微调背景/反色）",
+      "tier_cls": "y",
+      "orders_pm": 49.64,
+      "gap_rate_pct": 0.0,
+      "biz_stat": "49.6 单/分 · 0% 零空窗",
+      "orig_img": "keyframes/35/01_smile.jpg",
+      "f1_mask_img": "lighting_verify/34_f1_mask.jpg",
+      "clean_img": "lighting_verify/34_clean.jpg",
+      "clean_w": 502,
+      "clean_h": 517,
+      "ui_mask_pct": 59.1,
+      "clean_area_pct": 40.9,
+      "n_frames_used": 5,
+      "bg_type": "red_studio",
+      "bg_desc": "红金大促自营专场高饱和背景+正面柔光主灯",
+      "filters_triggered": [
+        "F1 裁除 59.1% UI/贴片（5帧中位数聚合）",
+        "F2+皮肤掩码：YCbCr 纯肤提取（已剔除黑发/衣领/手卡干扰）",
+        "F4 磨皮美颜面部高光降权"
+      ],
+      "pixel_metrics": {
+        "clean_lum": 147.0,
+        "face_lum": 206.0,
+        "bg_lum": 112.0,
+        "bg_sat": 66.3,
+        "contrast": 2.48,
+        "clip_pct": 4.75,
+        "dark_pct": 12.77,
+        "warmth_clean": 57.0,
+        "warmth_face": 52.0,
+        "warmth_bg": 122.0,
+        "color_split": 71.0,
+        "grad_p90": 95.2
+      },
+      "l1_annotations": [
+        {
+          "type": "warn",
+          "box": [
+            4,
+            6,
+            26,
+            36
+          ],
+          "lx": 4,
+          "ly": 10,
+          "title": "高饱和偏红/花背景",
+          "sub": "5帧背亮 112.0 · 背饱 66.3"
+        },
+        {
+          "type": "good",
+          "box": [
+            16,
+            6,
+            68,
+            56
+          ],
+          "lx": 4,
+          "ly": 50,
+          "title": "纯肤亮度 通透(206)",
+          "sub": "YCbCr去黑发纯肤亮 206.0 · 肤光比 2.48"
+        },
+        {
+          "type": "good",
+          "box": [
+            56,
+            48,
+            38,
+            42
+          ],
+          "lx": 4,
+          "ly": 84,
+          "title": "高光溢出 4.75%",
+          "sub": "整体高光控制克制无死白"
+        }
+      ],
+      "l3_spatial": {
+        "bg_type": "red_studio",
+        "bg_label": "红金大促自营专场高饱和背景+正面柔光主灯",
+        "key_pos": "front_center",
+        "key_label": "较可信推测：正面均匀主光（纯肤左右差 -1）",
+        "key_sub": "依据(5帧)：纯肤亮 206 · 肤光比 2.48",
+        "fill_label": "可能次光/环境反射：棚内漫反射与辅光补亮（强度未标定）",
+        "bg_glow": true,
+        "unknown_label": "不确定项：F1 剔除 59.1% 贴片后地面投影不可见；无现场测光与 Z 轴标定"
+      },
+      "fields": {
+        "input_valid": {
+          "val": "达标（40.9% 纯净区 · 5帧聚合）",
+          "cls": "g"
+        },
+        "key_light_dir": {
+          "val": "正面均匀主光（纯肤左右差 -1）",
+          "cls": "g"
+        },
+        "light_quality": {
+          "val": "偏硬对比（纯肤光比 2.48）",
+          "cls": "y"
+        },
+        "color_temp": {
+          "val": "偏暖（纯肤 +52.0）",
+          "cls": "g"
+        },
+        "contrast_ratio": {
+          "val": "反差偏大（纯肤 2.48）",
+          "cls": "y"
+        },
+        "bg_gradient_cause": {
+          "val": "中/高饱和布景（背亮 112 · 饱和 66）",
+          "cls": "y"
+        },
+        "bg_self_luminous": {
+          "val": "局部红金强饱和反光",
+          "cls": "y"
+        },
+        "horizon_masked": {
+          "val": "未拍到地面（弹幕/商品卡覆盖）",
+          "cls": ""
+        },
+        "face_plastic_glare": {
+          "val": "美颜降权不判（F4 触发）",
+          "cls": "y"
+        },
+        "highlight_clipping": {
+          "val": "控制良好（4.75%）",
+          "cls": "g"
+        },
+        "fill_or_rim_dir": {
+          "val": "正面辅光补亮",
+          "cls": "g"
+        },
+        "shadow_cuts_face": {
+          "val": "否（正面柔光无切脸硬影）",
+          "cls": "g"
+        }
+      },
+      "verdict": "注意：背景色彩饱和度偏高（66.3），易产生视觉压迫与环境反色；纯皮肤亮度通透（去黑发中位 206.0），面部清晰度良好。",
+      "fix": "建议压低背景大面积高饱和红/花贴片占比，保持主播正面柔光提亮面部通透感。",
+      "scene_other_4": {
+        "color": "5帧背景饱和度 66.3、纯净区饱和度 34.1（红金大促自营专场高饱和背景+正面柔光主灯）。",
+        "material": "主品：EastBuy 东方甄选自营澳洲原产辅酶Q10（200mg/粒·90粒/瓶）；多帧高光溢出 4.75%。",
+        "host_look": "短发齐刘海知性女主播（小七），黑西装+珍珠项链，知识讲解条理清晰（服装：黑色西装外套+珍珠项链，景别：中景坐播）。",
+        "props_sticker": "贴片密度档位：2（UI/贴片占 59.1%）；画面速评：手写白板讲清「ATP供能→辅酶→能量」+大号445元手写板+桌面Eurofins检测报告，红金专场贴片偏密"
       }
     }
   }
