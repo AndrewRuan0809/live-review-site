@@ -125,18 +125,26 @@ async function requestTencentSTS({ secretId, secretKey, bucket, region, prefix, 
 
 export async function onRequestPost(context) {
   try {
-    const env = context.env || {};
-    const secretId = (env.COS_SECRET_ID || "").trim();
-    const secretKey = (env.COS_SECRET_KEY || "").trim();
-    const uploadPassword = (env.UPLOAD_PASSWORD || "").trim();
-    const bucket = (env.COS_BUCKET || DEFAULT_BUCKET).trim();
-    const region = (env.COS_REGION || DEFAULT_REGION).trim();
+    const pEnv = (typeof process !== "undefined" && process && process.env) ? process.env : {};
+    const cEnv = (context && context.env) ? context.env : {};
+    const getEnv = (k) => String(cEnv[k] ?? pEnv[k] ?? "").trim();
+
+    const secretId = getEnv("COS_SECRET_ID");
+    const secretKey = getEnv("COS_SECRET_KEY");
+    const uploadPassword = getEnv("UPLOAD_PASSWORD");
+    const bucket = getEnv("COS_BUCKET") || DEFAULT_BUCKET;
+    const region = getEnv("COS_REGION") || DEFAULT_REGION;
 
     if (!secretId || !secretKey || !uploadPassword) {
+      const diag = [
+        `COS_SECRET_ID:${secretId ? "已读取" : "缺失"}`,
+        `COS_SECRET_KEY:${secretKey ? "已读取" : "缺失"}`,
+        `UPLOAD_PASSWORD:${uploadPassword ? "已读取" : "缺失"}`,
+      ].join(" / ");
       return jsonResp(
         {
           ok: false,
-          error: "服务端尚未完成环境变量配置（请在 EdgeOne 项目环境变量中配置 COS_SECRET_ID、COS_SECRET_KEY、UPLOAD_PASSWORD 并重新部署）",
+          error: `服务端尚未读取到完整环境变量（${diag}）。请确认在 EdgeOne 项目设置→环境变量中勾选了「生产环境」，保存后重新部署。`,
         },
         500
       );
