@@ -429,6 +429,18 @@ details.subfold summary{cursor:pointer;font-size:12px;font-weight:700;color:#6d4
 .br-seg b{display:block;font-size:11.4px}
 .br-seg span{font-size:10px;opacity:.85}
 
+/* P1 多片段跳播 + 话术对照改法块 */
+.roi-grid.sess-roi{grid-template-columns:0.95fr 1.5fr 0.95fr}
+.p1-chips{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0 6px}
+.p1-chip{border:1px solid #e8c4ba;background:#fdf2ef;color:#9b4530;border-radius:12px;padding:1px 7px;font-size:10.6px;font-weight:600;cursor:pointer;transition:.12s}
+.p1-chip:hover{background:#b5624a;color:#fff;border-color:#b5624a}
+.p1-chip.mid{border-color:#ebd7aa;background:#fdf8ec;color:#7a591c}
+.p1-chip.mid:hover{background:#a8792a;color:#fff;border-color:#a8792a}
+.p1-cmp{border:1px solid #ebe3d0;border-radius:7px;background:#fffdf8;padding:7px 9px;font-size:11.3px;line-height:1.52;margin-bottom:6px}
+.p1-cmp-bad{color:#823522;background:#fdf5f2;border-left:2.5px solid #c8452a;padding:3px 6px;border-radius:4px;margin:3px 0}
+.p1-cmp-fix{color:#4a4335;padding:2px 0}
+.p1-cmp-good{color:#2e4a1b;background:#f2f8ec;border-left:2.5px solid #567a38;padding:3px 6px;border-radius:4px;margin-top:3px}
+
 /* 放大灯箱 Modal */
 .lt-modal{position:fixed;inset:0;background:rgba(20,18,15,.82);z-index:999;display:none;align-items:center;justify-content:center;padding:24px}
 .lt-modal.open{display:flex}
@@ -439,7 +451,7 @@ details.subfold summary{cursor:pointer;font-size:12px;font-weight:700;color:#6d4
 .lt-modal-close{border:1px solid #6b6456;background:#3a352d;color:#fff;border-radius:6px;padding:3px 10px;cursor:pointer;font-size:12px}
 
 @media(max-width:1280px){
-  .lt-ex-gallery,.lt-dual-grid,.scene-slot-grid,.roi-grid,.g-hero-grid,.bm-diff-list{grid-template-columns:1fr}
+  .lt-ex-gallery,.lt-dual-grid,.scene-slot-grid,.roi-grid,.roi-grid.sess-roi,.g-hero-grid,.bm-diff-list{grid-template-columns:1fr}
   .g-chain,.bm-grid{grid-template-columns:repeat(2,1fr)}
   .lt-metrics-strip{grid-template-columns:repeat(3,1fr)}
   .lt-field-grid{grid-template-columns:repeat(2,1fr)}
@@ -869,12 +881,34 @@ function resolveSessionBenchmark(m, lt) {
   return { bm, isSelf: m.id === bm.sid, isRedOrDark, sceneNote };
 }
 
+function getSessionAnchors(D) {
+  if (D && D.boards && D.boards.length) {
+    return D.boards.reduce((arr, b) => arr.concat(b.items || []), []);
+  }
+  return (D && D.anchors) ? D.anchors : [];
+}
+
+function getUttsSnippet(D, t0, t1, maxChars = 64) {
+  const utts = (D && D.utts) ? D.utts : [];
+  let buf = "";
+  for (let i = 0; i < utts.length; i++) {
+    const u = utts[i];
+    if (u.t0 >= t0 - 2 && u.t0 <= t1) {
+      const tx = String(u.tx || "").trim();
+      if (!tx) continue;
+      buf = buf ? (buf + " " + tx) : tx;
+      if (buf.length >= maxChars) break;
+    }
+  }
+  return buf ? (buf.length > maxChars ? buf.slice(0, maxChars) + "…" : buf) : "";
+}
+
 function computeBenchmarkDiffTop3(D, lt, bm) {
   const m = D.meta || {};
   const pm = lt ? (lt.pixel_metrics || {}) : null;
   const B = bm.metrics;
-  const anchors = D.anchors || [];
-  const missA = anchors.filter(a => a.tier === "无");
+  const anchors = getSessionAnchors(D);
+  const missA = anchors.filter(a => a.tier === "无" || a.tier === "漏讲");
   const diffs = [];
 
   // 1) 场景与打光差距（P0 权重最高）
@@ -1627,7 +1661,7 @@ function renderSessionPage(D, initTab) {
       ${videoHint}
     </div>
     <div class="live-hud">
-      <div class="ht"><span id="hudT">0:00 · 第 1 轮</span><span id="hudFn" class="tg">就绪</span></div>
+      <div class="ht"><span id="hudT">0:00 · 实时监测</span><span id="hudFn" class="tg">就绪</span></div>
       <div class="hm">
         <div><b id="hudOn">—</b><span>在线人数</span></div>
         <div><b id="hudOrd">—</b><span>当分成交</span></div>
@@ -1798,38 +1832,43 @@ function renderSessionPage(D, initTab) {
     </div>
   `).join("") : `<div class="mut">本场暂无显著成交高峰切片。</div>`;
 
-  const bizRounds = (D.biz_rounds && D.biz_rounds.length) ? D.biz_rounds : D.rounds.map(rd => ({
-    round: rd.round, t0: rd.t0, t1: rd.t1, span: rd.span || (fmtT(rd.t0)+'–'+fmtT(rd.t1)),
-    dur_s: Math.max(1, (rd.t1 - rd.t0 + 1)), dur_min: Number(((rd.t1 - rd.t0 + 1)/60).toFixed(1)),
-    trigger: "历史切分", open_txt: "", deep_hook_pct: null, urge_pct: rd.price_pct,
-    completeness: "常规推进", comp_cls: "b", vh: rd.vh ?? rd.voice_high, cps: rd.cps,
-    face_pct: rd.face_rate!=null?Math.round(rd.face_rate*100):null, smile: rd.smile,
-    addr_per100: rd.addr_per100, online_avg: rd.online_avg ?? rd.online_peak,
-    orders: rd.orders_sum, orders_pm: null, gap_mins: 0
-  }));
-  const avgRoundMin = (bizRounds.reduce((a, r) => a + (r.dur_min || 0), 0) / Math.max(1, bizRounds.length)).toFixed(1);
+  const hasReliableRounds = !!(D.biz_rounds && D.biz_rounds.length >= 2);
+  const bizRounds = hasReliableRounds ? D.biz_rounds : [];
+  const avgRoundMin = hasReliableRounds ? (bizRounds.reduce((a, r) => a + (r.dur_min || 0), 0) / bizRounds.length).toFixed(1) : null;
   const compOkCnt = bizRounds.filter(r => r.comp_cls === "g").length;
-  const brRibbonHtml = `<div class="br-ribbon">${bizRounds.map(r => {
-    const flexW = Math.max(1, Math.round(r.dur_s || 60));
-    return `<div class="br-seg ${r.comp_cls||'b'}" style="flex:${flexW}" onclick="seekTo(${r.t0})" title="点击跳播第 ${r.round} 轮 (${r.span}) · ${esc(r.trigger)}：${esc(r.open_txt)}">
-      <b>R${r.round} · ${r.dur_min}分</b>
-      <span>${esc(r.completeness)}${r.orders!=null?' · '+r.orders+'单':''}</span>
-    </div>`;
-  }).join("")}</div>`;
-
-  const roundRows = bizRounds.map(rd => `<tr onclick="seekTo(${rd.t0})" style="cursor:pointer" title="点击跳播第 ${rd.round} 轮起点 (${fmtT(rd.t0)})">
-    <td class="l"><b>第 ${rd.round} 轮</b> <span class="mut">${esc(rd.span)} (${rd.dur_min}分)</span></td>
-    <td class="l" style="white-space:normal;max-width:260px">
-      <span style="color:var(--ink)">${rd.open_txt ? '“'+esc(rd.open_txt)+'”' : '—'}</span>
-      <span class="mut" style="display:block;font-size:10px">${esc(rd.trigger || '')}</span>
-    </td>
-    <td><span class="tg ${rd.comp_cls||'b'}">${esc(rd.completeness||'—')}</span></td>
-    <td class="${rd.deep_hook_pct!=null?(rd.deep_hook_pct>=25?'j ok':'j no'):''}">${rd.deep_hook_pct!=null?fmtV(rd.deep_hook_pct,0,'%'):'—'}</td>
-    <td>${fmtV(rd.urge_pct,0,'%')}</td>
-    <td>${fmtV(rd.vh,1)} / ${fmtV(rd.smile,2)} / ${fmtV(rd.addr_per100,1)}</td>
-    <td>${rd.online_avg!=null?rd.online_avg:'—'}</td>
-    <td><b>${rd.orders!=null?rd.orders+'单':'—'}</b>${rd.orders_pm!=null?`<span class="mut"> (${rd.orders_pm}/分)</span>`:''}</td>
-  </tr>`).join("");
+  const bizRoundsBoxHtml = hasReliableRounds ? `
+    <div class="box" style="margin-bottom:10px">
+      <h4 style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px">
+        <span>🔄 真实业务循环轮次拆解（共 ${bizRounds.length} 轮 · 均 ${avgRoundMin} 分/轮 · 完整闭环 ${compOkCnt}/${bizRounds.length}）</span>
+        <span class="mut" style="font-weight:400">基于「促单收口 → 重起留人/塑品」切分 · 点击任意轮次直达原片</span>
+      </h4>
+      <div class="br-ribbon">${bizRounds.map(r => {
+        const flexW = Math.max(1, Math.round(r.dur_s || 60));
+        return `<div class="br-seg ${r.comp_cls||'b'}" style="flex:${flexW}" onclick="seekTo(${r.t0})" title="点击跳播第 ${r.round} 轮 (${r.span}) · ${esc(r.trigger)}：${esc(r.open_txt)}">
+          <b>R${r.round} · ${r.dur_min}分</b>
+          <span>${esc(r.completeness)}${r.orders!=null?' · '+r.orders+'单':''}</span>
+        </div>`;
+      }).join("")}</div>
+      <div class="tbl-wrap" style="margin-top:4px">
+        <table class="tbl">
+          <thead><tr><th class="l">轮次与时长</th><th class="l">本轮开场原话（切分依据）</th><th>闭环判定</th><th>塑品+留人</th><th>促单</th><th>能量 / 微笑 / 称呼</th><th>均在线</th><th>本轮下单</th></tr></thead>
+          <tbody>${bizRounds.map(rd => `<tr onclick="seekTo(${rd.t0})" style="cursor:pointer" title="点击跳播第 ${rd.round} 轮起点 (${fmtT(rd.t0)})">
+            <td class="l"><b>第 ${rd.round} 轮</b> <span class="mut">${esc(rd.span)} (${rd.dur_min}分)</span></td>
+            <td class="l" style="white-space:normal;max-width:260px">
+              <span style="color:var(--ink)">${rd.open_txt ? '“'+esc(rd.open_txt)+'”' : '—'}</span>
+              <span class="mut" style="display:block;font-size:10px">${esc(rd.trigger || '')}</span>
+            </td>
+            <td><span class="tg ${rd.comp_cls||'b'}">${esc(rd.completeness||'—')}</span></td>
+            <td class="${rd.deep_hook_pct!=null?(rd.deep_hook_pct>=25?'j ok':'j no'):''}">${rd.deep_hook_pct!=null?fmtV(rd.deep_hook_pct,0,'%'):'—'}</td>
+            <td>${fmtV(rd.urge_pct,0,'%')}</td>
+            <td>${fmtV(rd.vh,1)} / ${fmtV(rd.smile,2)} / ${fmtV(rd.addr_per100,1)}</td>
+            <td>${rd.online_avg!=null?rd.online_avg:'—'}</td>
+            <td><b>${rd.orders!=null?rd.orders+'单':'—'}</b>${rd.orders_pm!=null?`<span class="mut"> (${rd.orders_pm}/分)</span>`:''}</td>
+          </tr>`).join("")}</tbody>
+        </table>
+      </div>
+    </div>
+  ` : "";
 
   const fm = D.flow_match;
   const flowMatchHtml = fm ? `
@@ -2014,7 +2053,7 @@ function renderSessionPage(D, initTab) {
       <!-- 4. 话术节奏与 12 核心锚点深挖 -->
       <div class="panel">
         <div class="mode-tabs">
-          <button class="mode-btn on" id="tabStableBtn" onclick="switchMode('stable')">⚡ 承接节奏与真实轮次拆解（${bizRounds.length}轮）</button>
+          <button class="mode-btn on" id="tabStableBtn" onclick="switchMode('stable')">⚡ ${hasReliableRounds ? `承接节奏与真实轮次拆解（${bizRounds.length}轮）` : '承接节奏与功能分布'}</button>
           <button class="mode-btn" id="tabTuneBtn" onclick="switchMode('tune')">🛠️ 12 核心锚点与画面建议</button>
         </div>
 
@@ -2031,19 +2070,7 @@ function renderSessionPage(D, initTab) {
               <div class="mut">31 场建模实证：r空窗=+0.32，答疑后需顺手带回卖点或链接收口。</div>
             </div>
           </div>
-          <div class="box" style="margin-bottom:10px">
-            <h4 style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px">
-              <span>🔄 真实业务循环轮次拆解（共 ${bizRounds.length} 轮 · 均 ${avgRoundMin} 分/轮 · 完整闭环 ${compOkCnt}/${bizRounds.length}）</span>
-              <span class="mut" style="font-weight:400">基于「促单收口 → 重起留人/塑品」切分 · 点击任意轮次直达原片</span>
-            </h4>
-            ${brRibbonHtml}
-            <div class="tbl-wrap" style="margin-top:4px">
-              <table class="tbl">
-                <thead><tr><th class="l">轮次与时长</th><th class="l">本轮开场原话（切分依据）</th><th>闭环判定</th><th>塑品+留人</th><th>促单</th><th>能量 / 微笑 / 称呼</th><th>均在线</th><th>本轮下单</th></tr></thead>
-                <tbody>${roundRows}</tbody>
-              </table>
-            </div>
-          </div>
+          ${bizRoundsBoxHtml}
           <div class="grid2">
             ${flowMatchHtml}
             <div class="box">
@@ -2146,11 +2173,12 @@ function buildSessionGlobalHtml(D, advices) {
   const m = D.meta || {};
   const lt = (typeof LT !== "undefined" && LT && LT.sessions_31) ? LT.sessions_31[m.id] : null;
   const pm = lt ? (lt.pixel_metrics || {}) : null;
-  const anchors = D.anchors || [];
+  const anchors = getSessionAnchors(D);
   const goodA = anchors.filter(a => a.tier === "良好");
   const midA = anchors.filter(a => a.tier === "及格");
-  const missA = anchors.filter(a => a.tier === "无");
+  const missA = anchors.filter(a => a.tier === "无" || a.tier === "漏讲");
   const totA = Math.max(1, anchors.length);
+  const hasReliableRounds = !!(D.biz_rounds && D.biz_rounds.length >= 2);
 
   // 1) 四维简洁体检分（仅作相对短板可视化，非硬绝对分）
   let ltScore = 72;
@@ -2189,7 +2217,7 @@ function buildSessionGlobalHtml(D, advices) {
   const bottlenecks = [];
   if (lt && lt.tier_cls === "r") bottlenecks.push("场景打光（背景偏暗/高饱和）");
   else if (pm && (pm.bg_sat >= 42 || pm.bg_lum < 125 || pm.face_lum < 148)) bottlenecks.push("打光与背景对比度");
-  if (missA.length >= 3 || (m.deep_pitch_pct != null && m.deep_pitch_pct < 25)) bottlenecks.push(`话术锚点（漏讲 ${missA.length} 项）`);
+  if (missA.length >= 2 || (m.deep_pitch_pct != null && m.deep_pitch_pct < 25)) bottlenecks.push(`话术锚点（漏讲 ${missA.length} 项）`);
   if ((m.addr_per100 != null && m.addr_per100 < 0.7) || (m.face_rate != null && m.face_rate < 0.8)) bottlenecks.push("情绪对话与出镜稳态");
 
   const globalHeadline = (m.gap_rate_pct === 0)
@@ -2212,17 +2240,72 @@ function buildSessionGlobalHtml(D, advices) {
     p0Items.push(`<b>优先改法：</b>${esc(lt.fix.slice(0, 72))}${lt.fix.length>72?'…':''}`);
   }
 
-  const p1Items = [];
-  if (missA.length) {
-    p1Items.push(`补齐漏讲锚点（${missA.length}项）：<b>${missA.slice(0, 3).map(a => esc(a.name)).join("、")}</b>${missA.length>3?' 等':''}。`);
-  } else if (midA.length) {
-    p1Items.push(`加深讲浅锚点：<b>${midA.slice(0, 3).map(a => esc(a.name)).join("、")}</b>。`);
+  // P1 深度优化：全量空窗/漏接片段直达 + 空窗vs高峰原话对比 + 漏讲/讲浅锚点原话vs标杆改法对照
+  const ga = D.gap_analysis || {};
+  const gaps = ga.gaps || [];
+  const hiFlowGaps = gaps.filter(g => g.category === "有流量没接住");
+  const peaks = D.peaks || [];
+  const kbAncMap = {};
+  (KB.anchors_12 || []).forEach(a => { kbAncMap[a.id] = a; });
+
+  let p1BlocksHtml = "";
+  // 块 A：本场所有空窗/漏接片段 + 典型原话对比
+  if (gaps.length) {
+    const gapChips = gaps.map(g => {
+      const isHi = g.category === "有流量没接住";
+      return `<button class="p1-chip ${isHi?'':'mid'}" onclick="seekTo(${g.t0})" title="${esc(g.category)} · 点击跳播原片">▶ ${esc(g.span)}${isHi?' 漏接':''}</button>`;
+    }).join("");
+    const focusGap = hiFlowGaps[0] || gaps[0];
+    const gapQuote = getUttsSnippet(D, focusGap.t0, focusGap.t1 || (focusGap.t0 + 60), 52);
+    const bestPeak = peaks[0];
+    const peakQuote = bestPeak ? getUttsSnippet(D, bestPeak.t0, bestPeak.t1 || (bestPeak.t0 + 60), 52) : "";
+    const fixLine = focusGap.category === "有流量没接住"
+      ? `进线高峰段（${esc(focusGap.span)}）未及时收口：压缩重复解释，15秒内切回【日常价对比 + 单日算账 + 链接倒计时】接住流量。`
+      : `该段（${esc(focusGap.span)}）节奏偏软：开场先用具体人群称呼+痛点画面拉回停留，再接核心卖点与链接收口。`;
+
+    p1BlocksHtml += `
+      <div class="p1-cmp">
+        <div style="font-weight:700;color:#823522;margin-bottom:2px">① 本场全部空窗/漏接片段（共 ${gaps.length} 段${hiFlowGaps.length?`，含 ${hiFlowGaps.length} 段有流量没接住`:''} · 点选跳看原片）：</div>
+        <div class="p1-chips">${gapChips}</div>
+        ${gapQuote ? `<div class="p1-cmp-bad"><b>❌ 空窗原话 (${esc(focusGap.span)})：</b>“${esc(gapQuote)}”</div>` : ''}
+        <div class="p1-cmp-fix"><b>🛠 修改措施：</b>${fixLine}</div>
+        ${bestPeak && peakQuote ? `<div class="p1-cmp-good" style="cursor:pointer" onclick="seekTo(${bestPeak.t0})" title="点击跳看本场高成交片段"><b>✅ 抄自己高峰作业 (${esc(bestPeak.span)} · ${bestPeak.orders}单)：</b>“${esc(peakQuote)}” <span style="text-decoration:underline">▶ 听原片</span></div>` : ''}
+      </div>
+    `;
   }
-  if (m.deep_pitch_pct != null && m.deep_pitch_pct < 25) {
-    p1Items.push(`深度塑品+留人仅 <b>${fmtV(m.deep_pitch_pct,0,'%')}</b>（建议 ≥25%），压缩无效过渡。`);
+
+  // 块 B：最优先补强的 1 个漏讲或讲浅核心锚点 + 本场原话 vs 知识库标杆原话对照
+  const prioOrder = ["A2", "A4", "A5", "A7", "A1", "A8", "A11", "A9", "A3", "A6", "A12", "A10"];
+  const prioIdx = id => { const i = prioOrder.indexOf(id); return i >= 0 ? i : 99; };
+  const pickWeak = (list) => list.slice().sort((a,b) => prioIdx(a.id) - prioIdx(b.id));
+  const weakTarget = missA.length ? pickWeak(missA)[0] : (midA.length ? pickWeak(midA)[0] : null);
+  if (weakTarget) {
+    const kba = kbAncMap[weakTarget.id] || {};
+    const isMiss = (weakTarget.tier === "无" || weakTarget.tier === "漏讲");
+    const ownEv = (weakTarget.ev && weakTarget.ev[0]) ? weakTarget.ev[0] : null;
+    const ownTxt = ownEv ? (ownEv.txt || ownEv.tx || "") : "";
+    const benchEx = (kba.examples && kba.examples[0]) ? kba.examples[0] : null;
+    const tipSpeak = weakTarget.speak_tip || kba.speak_tip || "";
+    const tipVis = weakTarget.visual_tip || kba.visual_tip || "";
+    const summaryLabel = missA.length
+      ? `② 补齐漏讲锚点（共漏 ${missA.length} 项：${missA.slice(0,3).map(a=>esc(a.short||a.name)).join('、')}）`
+      : `② 加深讲浅锚点（讲透 ${goodA.length}/12 · 优先补强「${esc(weakTarget.short||weakTarget.name)}」）`;
+
+    p1BlocksHtml += `
+      <div class="p1-cmp" style="margin-bottom:0">
+        <div style="font-weight:700;color:#6d4e16;margin-bottom:3px">${summaryLabel}</div>
+        <div class="p1-cmp-bad">
+          <b>❌ 本场现状 [${esc(weakTarget.id)} ${esc(weakTarget.short||weakTarget.name)}]：</b>${isMiss
+            ? '本场 0 次提及（漏讲），观众缺少对应下单理由。'
+            : (ownTxt ? `仅讲浅（${weakTarget.n||1}次），原话：“${esc(ownTxt.slice(0,48))}${ownTxt.length>48?'…':''}” ${ownEv.t!=null?`<a href="javascript:void(0)" style="color:#9b4530;text-decoration:underline" onclick="seekTo(${ownEv.t})">▶${fmtT(ownEv.t)}</a>`:''}` : `仅停留在及格线（${weakTarget.n||1}次），未展开具体数字或体感画面。`)}
+        </div>
+        ${tipSpeak ? `<div class="p1-cmp-fix"><b>🛠 话术改法：</b>${esc(tipSpeak)}${tipVis ? `<br><b>🪧 手卡配合：</b>${esc(tipVis)}` : ''}</div>` : ''}
+        ${benchEx ? `<div class="p1-cmp-good" style="cursor:pointer" onclick="switchToSession('${esc(benchEx.sid)}', ${benchEx.sec})" title="点击跳看高成交标杆原片"><b>✅ 标杆原话对照 (${esc(benchEx.sid)} ${esc(benchEx.name)} · ${benchEx.opm!=null?benchEx.opm.toFixed(1)+'单/分':''})：</b>“${esc(benchEx.txt)}” <span style="text-decoration:underline">▶ 听标杆</span></div>` : ''}
+      </div>
+    `;
+  } else if (!p1BlocksHtml) {
+    p1BlocksHtml = `<ul class="roi-list"><li>✅ 本场零空窗且 12 项核心锚点全部讲透，开播前重点巩固高峰段促单收口节奏即可。</li></ul>`;
   }
-  const topTip = (D.pre_live_tips || [])[0];
-  if (topTip) p1Items.push(`<b>开播前第 1 句：</b>${esc(topTip.headline)}`);
 
   const p2Items = [];
   if (m.addr_per100 != null && m.addr_per100 < 0.8) p2Items.push(`定向称呼偏低（<b>${fmtV(m.addr_per100,2)}/百字</b>，标杆 ≥1.1），开场与上人节点高频喊人群名。`);
@@ -2261,7 +2344,7 @@ function buildSessionGlobalHtml(D, advices) {
           <i style="width:${Math.round(midA.length/totA*100)}%;background:#d8a33a"></i>
           <i style="width:${Math.round(missA.length/totA*100)}%;background:#c8452a"></i>
         </div>
-        <div class="g-node-sub">塑品 ${fmtV(m.deep_pitch_pct,0,'%')} · 共 ${(D.biz_rounds&&D.biz_rounds.length)||m.biz_round_cnt||'—'} 轮循环 · 看锚点 →</div>
+        <div class="g-node-sub">${hasReliableRounds ? `塑品 ${fmtV(m.deep_pitch_pct,0,'%')} · 共 ${D.biz_rounds.length} 轮循环 · 看锚点 →` : `塑品 ${fmtV(m.deep_pitch_pct,0,'%')} · 空转 ${fmtV(m.idle_pct,0,'%')} · 看锚点 →`}</div>
       </div>
 
       <div class="g-node n-d" onclick="switchSessMainTab('emo')" title="点击进入「情绪与状态」明细">
@@ -2324,13 +2407,13 @@ function buildSessionGlobalHtml(D, advices) {
       </div>
     </div>
 
-    <!-- 3. 本场 ROI 优先改法三栏卡（当天立改 → 开播前10分钟 → 中期训练） -->
+    <!-- 4. 本场 ROI 优先改法三栏卡（当天立改 → 开播前10分钟多片段+话术对比 → 中期训练） -->
     <div class="panel" style="margin-bottom:0">
       <h2>
-        <span>⚡ 本场 ROI 优先改法清单（按投入产出比排序）</span>
+        <span>⚡ 本场 ROI 优先改法清单（按投入产出比排序 · 附原话与标杆对照）</span>
         <span class="mut">直接对齐知识库 P0 / P1 / P2 杠杆矩阵</span>
       </h2>
-      <div class="roi-grid" style="margin-top:4px">
+      <div class="roi-grid sess-roi" style="margin-top:4px">
         <div class="roi-card p0">
           <div class="roi-hd">
             <h3>🟢 P0 · 当天 0 成本立改</h3>
@@ -2346,12 +2429,12 @@ function buildSessionGlobalHtml(D, advices) {
         <div class="roi-card p1">
           <div class="roi-hd">
             <h3>🟡 P1 · 开播前 10 分钟补齐</h3>
-            <span class="tg y">话术锚点</span>
+            <span class="tg y">全量空窗片段 · 话术对照改法</span>
           </div>
-          <ul class="roi-list">${p1Items.slice(0,3).map(x => `<li>${x}</li>`).join("")}</ul>
+          ${p1BlocksHtml}
           <div class="roi-ft">
-            <span>补进手卡与前 4 句话</span>
-            <button class="playbtn" onclick="switchSessMainTab('talk')">进话术页 →</button>
+            <span>所有原话与标杆均可点击直听原片</span>
+            <button class="playbtn" onclick="switchSessMainTab('talk')">进话术页看全量 →</button>
           </div>
         </div>
 
@@ -2460,8 +2543,8 @@ function drawMegaChart() {
     }
   });
 
-  const chartRounds = (D.biz_rounds && D.biz_rounds.length > 1) ? D.biz_rounds : (D.rounds.length > 1 ? D.rounds : []);
-  if (chartRounds.length > 1) {
+  const chartRounds = (D.biz_rounds && D.biz_rounds.length >= 2) ? D.biz_rounds : [];
+  if (chartRounds.length >= 2) {
     chartRounds.slice(1).forEach(r => {
       const ts = r.t0;
       const x = xOf(ts);
@@ -2684,7 +2767,7 @@ function renderUtts() {
     const fc = colorMap[u.fn] || "#8f8570";
     return `<tr data-t0="${u.t0}" data-t1="${u.t1}" onclick="seekTo(${Math.floor(u.t0)})" style="cursor:pointer">
       <td><button class="playbtn" onclick="event.stopPropagation();seekTo(${Math.floor(u.t0)})">▶ ${fmtT(u.t0)}</button></td>
-      <td>R${u.r}</td>
+      <td>${u.r > 0 ? ('R' + u.r) : '—'}</td>
       <td class="l"><span class="tg" style="border-color:${fc};color:${fc};background:${fc}18">${esc(u.fn)}</span></td>
       <td style="${u.ai===0&&(u.vh||0)>=60?'color:#c8452a;font-weight:700':''}">${u.vh!=null?u.vh.toFixed(1):'—'}</td>
       <td>${u.f0!=null?Math.round(u.f0):'—'}</td>
@@ -2744,7 +2827,7 @@ function updateHud(sec, syncTableBoxOnly) {
   const rNo = r[11] || (t < S.length / 3 ? 1 : (t < 2 * S.length / 3 ? 2 : 3));
   const mObj = (D.minute_stats || [])[Math.min((D.minute_stats||[]).length - 1, Math.floor(t / 60))] || {};
 
-  document.getElementById("hudT").textContent = `${fmtT(t)} · 第 ${rNo} 轮` + (r[10] ? " (录播)" : (r[9] === 0 ? " (无正脸)" : ""));
+  document.getElementById("hudT").textContent = (rNo > 0 ? `${fmtT(t)} · 第 ${rNo} 轮` : `${fmtT(t)} · 实时监测`) + (r[10] ? " (录播)" : (r[9] === 0 ? " (无正脸)" : ""));
   const fnEl = document.getElementById("hudFn");
   fnEl.textContent = fnPair[0];
   fnEl.style.borderColor = fnPair[1]; fnEl.style.color = fnPair[1]; fnEl.style.background = fnPair[1] + "18";

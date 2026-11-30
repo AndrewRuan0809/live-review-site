@@ -270,14 +270,16 @@ ROUND_RESTART_RE = re.compile(r"刚进来|新进来|新进|欢迎.*进入|再给
 
 
 def segment_business_rounds(D: dict) -> list:
-    """基于「促单逼单收口 → 新一轮留人/塑品重启」自动切分真实业务循环轮次，并计算每轮闭环指标。"""
+    """高置信度（宁缺毋滥）真实业务循环轮次切分：仅在检测到清晰「促单收口 → 新一轮留人/塑品」且完整闭环率≥60%时输出，否则返回空列表不硬切。"""
     meta = D.get("meta") or {}
     utts = D.get("utts") or []
     series = D.get("series") or []
     mstats = D.get("minute_stats") or []
     dur_s = int(round(meta.get("dur_s") or (len(series) if series else 600)))
-    if dur_s <= 0:
-        dur_s = 600
+    if not utts or dur_s < 240:
+        meta["biz_rounds_reliable"] = False
+        meta["biz_rounds_note"] = "时长不足或无转写，不切分轮次"
+        return []
 
     def open_snippet(start_idx: int) -> str:
         buf = ""
@@ -290,106 +292,81 @@ def segment_business_rounds(D: dict) -> list:
                 break
         return buf[:36]
 
-    if not utts:
-        cuts = [(0.0, "全程单轮", "")]
-    else:
-        u_info = []
-        for i, u in enumerate(utts):
-            tx = str(u.get("tx", ""))
-            fn = str(u.get("fn", ""))
-            t0 = float(u.get("t0", 0))
-            t1 = float(u.get("t1", t0 + 2))
-            is_close = (fn == "开价促单") or bool(ROUND_CLOSE_RE.search(tx))
-            is_pitch = fn in ("留人唤需", "深度塑品")
-            is_restart = bool(ROUND_RESTART_RE.search(tx))
-            u_info.append((i, t0, t1, fn, is_close, is_pitch, is_restart, tx))
+    u_info = []
+    for i, u in enumerate(utts):
+        tx = str(u.get("tx", ""))
+        fn = str(u.get("fn", ""))
+        t0 = float(u.get("t0", 0))
+        t1 = float(u.get("t1", t0 + 2))
+        is_close = (fn == "开价促单") or bool(ROUND_CLOSE_RE.search(tx))
+        is_pitch = fn in ("留人唤需", "深度塑品")
+        is_restart = bool(ROUND_RESTART_RE.search(tx))
+        u_info.append((i, t0, t1, fn, is_close, is_pitch, is_restart, tx))
 
-        # 1) 合并间隔 <= 25s 的促单句形成促单收口块
-        close_blocks = []
-        cur = None
-        for idx, t0, t1, fn, is_close, is_pitch, is_restart, tx in u_info:
-            if is_close:
-                if cur is None:
-                    cur = [t0, t1, 1, idx, idx]
-                elif t0 - cur[1] <= 25.0:
-                    cur[1] = max(cur[1], t1)
-                    cur[2] += 1
-                    cur[4] = idx
-                else:
-                    if (cur[1] - cur[0] >= 8.0) or cur[2] >= 2:
-                        close_blocks.append(cur)
-                    cur = [t0, t1, 1, idx, idx]
-        if cur and ((cur[1] - cur[0] >= 8.0) or cur[2] >= 2):
-            close_blocks.append(cur)
+    # 1) 仅保留明确促单收口块（持续 >= 10s 或 >= 2 句强促单）
+    close_blocks = []
+    cur = None
+    for idx, t0, t1, fn, is_close, is_pitch, is_restart, tx in u_info:
+        if is_close:
+            if cur is None:
+                cur = [t0, t1, 1, idx, idx]
+            elif t0 - cur[1] <= 22.0:
+                cur[1] = max(cur[1], t1)
+                cur[2] += 1
+                cur[4] = idx
+            else:
+                if (cur[1] - cur[0] >= 10.0) or cur[2] >= 2:
+                    close_blocks.append(cur)
+                cur = [t0, t1, 1, idx, idx]
+    if cur and ((cur[1] - cur[0] >= 10.0) or cur[2] >= 2):
+        close_blocks.append(cur)
 
-        # 2) 在每个有效促单块结束后寻找新一轮留人/塑品/新客重启点
-        MIN_ROUND_S, MIN_TAIL_S, MAX_ROUND_S = 120.0, 85.0, 480.0
-        cuts = [(0.0, "首轮开场", open_snippet(0))]
-        for cb_t0, cb_t1, cb_cnt, cb_i0, cb_i1 in close_blocks:
-            last_cut = cuts[-1][0]
-            if cb_t1 - last_cut < MIN_ROUND_S or dur_s - cb_t1 < MIN_TAIL_S:
+    # 2) 严格高置信切点：绝不做超长段强行均分兜底！
+    MIN_ROUND_S, MIN_TAIL_S = 120.0, 90.0
+    cuts = [(0.0, "首轮开场", open_snippet(0))]
+    for cb_t0, cb_t1, cb_cnt, cb_i0, cb_i1 in close_blocks:
+        last_cut = cuts[-1][0]
+        if cb_t1 - last_cut < MIN_ROUND_S or dur_s - cb_t1 < MIN_TAIL_S:
+            continue
+        best = None
+        for j in range(cb_i1 + 1, len(u_info)):
+            _, jt0, jt1, jfn, jc, jp, jr, jtx = u_info[j]
+            if jt0 - cb_t1 > 65.0:
+                break
+            if jt0 - last_cut < MIN_ROUND_S or dur_s - jt0 < MIN_TAIL_S:
                 continue
-            best = None
-            for j in range(cb_i1 + 1, len(u_info)):
-                _, jt0, jt1, jfn, jc, jp, jr, jtx = u_info[j]
-                if jt0 - cb_t1 > 90.0:
-                    break
-                if jt0 - last_cut < MIN_ROUND_S or dur_s - jt0 < MIN_TAIL_S:
-                    continue
-                if jr:
-                    best = (jt0, "促单收口→新客重启", open_snippet(j))
-                    break
-                if jp and not jc:
-                    pitch_dur = 0.0
-                    for k in range(j, len(u_info)):
-                        if u_info[k][1] - jt0 > 25.0:
-                            break
-                        if u_info[k][5] and not u_info[k][4]:
-                            pitch_dur += max(1.5, u_info[k][2] - u_info[k][1])
-                    if pitch_dur >= 10.0:
-                        best = (jt0, "促单收口→重起留人塑品", open_snippet(j))
+            if jr:
+                best = (jt0, "促单收口→新客重启", open_snippet(j))
+                break
+            if jp and not jc:
+                pitch_dur = 0.0
+                for k in range(j, len(u_info)):
+                    if u_info[k][1] - jt0 > 28.0:
                         break
-            if best:
-                cuts.append(best)
-
-        # 3) 超长段（>8分钟）次优细分，防止漏切
-        refined = [cuts[0]]
-        all_ends = [c[0] for c in cuts[1:]] + [float(dur_s)]
-        for ci, cut in enumerate(cuts):
-            seg_start, seg_end = cut[0], all_ends[ci]
-            if ci > 0:
-                refined.append(cut)
-            while seg_end - seg_start > MAX_ROUND_S:
-                lo, hi = seg_start + 180.0, min(seg_end - 120.0, seg_start + 420.0)
-                if hi <= lo:
+                    if u_info[k][5] and not u_info[k][4]:
+                        pitch_dur += max(1.5, u_info[k][2] - u_info[k][1])
+                if pitch_dur >= 14.0:
+                    best = (jt0, "促单收口→重起留人塑品", open_snippet(j))
                     break
-                cand = None
-                for j, jt0, jt1, jfn, jc, jp, jr, jtx in u_info:
-                    if lo <= jt0 <= hi:
-                        if jr:
-                            cand = (jt0, "长段新客重启", open_snippet(j))
-                            break
-                        if jp and not jc and cand is None:
-                            cand = (jt0, "长段塑品重起", open_snippet(j))
-                if cand is None:
-                    mid_t = (lo + hi) / 2.0
-                    j_near = min(range(len(u_info)), key=lambda idx: abs(u_info[idx][1] - mid_t))
-                    cand = (u_info[j_near][1], "长段节奏均衡切分", open_snippet(j_near))
-                refined.append(cand)
-                seg_start = cand[0]
-        refined.sort(key=lambda x: x[0])
-        cuts = refined
+        if best:
+            cuts.append(best)
 
-    # 4) 组装每一轮的完整指标（精准按秒重叠分摊 minute_stats 成交，保证总单数对齐）
+    if len(cuts) < 2:
+        meta["biz_rounds_reliable"] = False
+        meta["biz_rounds_note"] = "未检测到清晰的多轮逼单循环（单段连讲或自由答疑节奏），不强行切分"
+        return []
+
+    # 3) 组装并严格校验闭环可信度（无 >11 分钟失控段 且 完整闭环率 >= 60%）
     has_orders = any(ms.get("orders") is not None for ms in mstats)
     biz_rounds = []
+    max_dur = 0
     for ri, (rt0_f, trig, otxt) in enumerate(cuts):
         rt0 = int(round(rt0_f))
         rt1 = int(round(cuts[ri + 1][0] - 1)) if ri + 1 < len(cuts) else max(rt0, dur_s - 1)
         r_dur = max(1, rt1 - rt0 + 1)
+        max_dur = max(max_dur, r_dur)
         r_min = r_dur / 60.0
 
-        # 从 series 提取声画与功能占比
         s_rows = [row for row in series if rt0 <= row[0] <= rt1]
         if s_rows:
             fn_cnt = Counter(row[5] for row in s_rows)
@@ -412,13 +389,11 @@ def segment_business_rounds(D: dict) -> list:
             hook_pct = pitch_pct = urge_pct = qa_pct = 0.0
             vh_avg = cps_avg = sm_avg = face_pct = on_avg = None
 
-        # 从 utts 提取本轮称呼密度
         r_utts = [u for u in utts if rt0 <= float(u.get("t0", 0)) <= rt1]
         tot_chars = sum(len(re.sub(r"[\s，。！？,.!?]", "", str(u.get("tx", "")))) for u in r_utts)
         addr_hits = sum(sum(str(u.get("tx", "")).count(w) for w in ADDR_WORDS) for u in r_utts)
         addr_p100 = round(addr_hits / max(1, tot_chars) * 100.0, 2) if tot_chars >= 20 else 0.0
 
-        # 从 minute_stats 精确分摊本轮成交单数与空窗分钟数
         r_orders = None
         r_gap_mins = 0
         if has_orders:
@@ -435,7 +410,6 @@ def segment_business_rounds(D: dict) -> list:
             r_orders = int(round(ord_acc))
         r_opm = round(r_orders / max(0.5, r_min), 1) if r_orders is not None else None
 
-        # 闭环完整度判定
         deep_hook = round(hook_pct + pitch_pct, 1)
         if deep_hook >= 20.0 and urge_pct >= 10.0:
             comp, comp_cls = "完整闭环", "g"
@@ -460,12 +434,26 @@ def segment_business_rounds(D: dict) -> list:
             orders=r_orders, orders_pm=r_opm, gap_mins=r_gap_mins,
         ))
 
-    # 同步刷新 utts[].r 和 series[][11] 为真实业务轮次编号（1..N）
+    comp_ok = sum(1 for r in biz_rounds if r["comp_cls"] == "g")
+    if max_dur > 660 or (comp_ok / len(biz_rounds)) < 0.60:
+        meta["biz_rounds_reliable"] = False
+        meta["biz_rounds_note"] = f"完整闭环率 {comp_ok}/{len(biz_rounds)}，属连续答疑/散讲节奏，不强行切分轮次"
+        # 未准确识别出轮次时，将 r 重置为 0（前端 HUD 显示时段而非假轮次）
+        for u in utts:
+            u["r"] = 0
+        for row in series:
+            if len(row) > 11:
+                row[11] = 0
+        return []
+
+    meta["biz_rounds_reliable"] = True
+    meta["biz_rounds_note"] = f"高置信识别 {len(biz_rounds)} 轮（完整闭环 {comp_ok}/{len(biz_rounds)}）"
+
     def find_round(sec_val):
         for br in biz_rounds:
             if br["t0"] <= sec_val <= br["t1"]:
                 return br["round"]
-        return biz_rounds[-1]["round"] if biz_rounds else 1
+        return biz_rounds[-1]["round"]
 
     for u in utts:
         u["r"] = find_round(float(u.get("t0", 0)))
@@ -1691,7 +1679,7 @@ def rebuild_all_business_rounds():
         sid = D["meta"]["id"]
         biz_rounds = segment_business_rounds(D)
         D["biz_rounds"] = biz_rounds
-        avg_m = round(sum(r["dur_min"] for r in biz_rounds) / max(1, len(biz_rounds)), 1)
+        avg_m = round(sum(r["dur_min"] for r in biz_rounds) / len(biz_rounds), 1) if biz_rounds else None
         D["meta"]["biz_round_cnt"] = len(biz_rounds)
         D["meta"]["avg_round_min"] = avg_m
         p.write_text(
@@ -1702,9 +1690,13 @@ def rebuild_all_business_rounds():
         if sid in ov_map:
             ov_map[sid]["biz_round_cnt"] = len(biz_rounds)
             ov_map[sid]["avg_round_min"] = avg_m
-        ord_sum = sum(r["orders"] for r in biz_rounds if r["orders"] is not None)
-        comp_ok = sum(1 for r in biz_rounds if r["comp_cls"] == "g")
-        print(f"  ✅ {sid} {D['meta']['name']:18s} | {D['meta']['dur_s']/60:4.1f}m -> {len(biz_rounds):2d}轮(均{avg_m:3.1f}m) | 完整闭环 {comp_ok}/{len(biz_rounds)} | 单数校验 {ord_sum} vs {D['meta'].get('orders_total')}")
+            ov_map[sid]["biz_rounds_reliable"] = bool(biz_rounds)
+        if biz_rounds:
+            ord_sum = sum(r["orders"] for r in biz_rounds if r["orders"] is not None)
+            comp_ok = sum(1 for r in biz_rounds if r["comp_cls"] == "g")
+            print(f"  ✅ {sid} {D['meta']['name']:18s} | {len(biz_rounds):2d}轮(均{avg_m:3.1f}m) | 闭环 {comp_ok}/{len(biz_rounds)} | 单数 {ord_sum} vs {D['meta'].get('orders_total')}")
+        else:
+            print(f"  🚫 {sid} {D['meta']['name']:18s} | 不硬切 ({D['meta'].get('biz_rounds_note','')})")
     ov_path.write_text("window.__UNIFIED_OV = " + json.dumps(ov, ensure_ascii=False, separators=(",", ":")) + ";\n", encoding="utf-8")
     print("🎉 全库真实业务循环轮次刷新完成！")
 
