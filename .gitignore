@@ -1,4 +1,4 @@
-# 禁止将大体积视频和系统垃圾文件推入 GitHub
+# 禁止将大体积视频、密钥、虚拟环境和系统垃圾文件推入 GitHub
 *.mp4
 *.MP4
 *.mov
@@ -10,3 +10,11 @@ Thumbs.db
 __pycache__/
 *.pyc
 scripts/
+
+# 跨平台分析引擎本地运行产物（不入库）
+analyzer/.venv/
+analyzer/.env
+analyzer/_work/
+analyzer/output_videos/
+analyzer/input/*
+!analyzer/input/.gitkeep
