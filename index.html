@@ -353,6 +353,7 @@ details.subfold summary{cursor:pointer;font-size:12px;font-weight:700;color:#6d4
 .sess-tab-btn.on.t-talk{border-bottom:3px solid var(--acc);color:#6d4e16}
 .sess-tab-btn.on.t-emo{border-bottom:3px solid #4c6b8a;color:#2d455c}
 .sess-tab-btn.on.t-scene{border-bottom:3px solid #2e8b7a;color:#1f6154}
+.sess-tab-btn.on.t-sceneel{border-bottom:3px solid #7b6c9c;color:#4e4070}
 .sess-tab-pane{display:none}.sess-tab-pane.on{display:block}
 .scene-slot-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:8px}
 .scene-slot{background:#fdfcf8;border:1px dashed #d6ccb8;border-radius:9px;padding:10px 12px;font-size:12px;line-height:1.58}
@@ -364,8 +365,36 @@ details.subfold summary{cursor:pointer;font-size:12px;font-weight:700;color:#6d4
 .kb-subtab:hover{background:#fffdf7;color:var(--ink)}
 .kb-subtab.on{background:#fff;color:var(--ink);border-color:#d8cbb0;box-shadow:0 2px 7px rgba(47,44,38,.09);border-bottom:3px solid #3c5874}
 .kb-subtab.on.t-lt{border-bottom-color:#2e8b7a;color:#1f6154}
+.kb-subtab.on.t-sceneel{border-bottom-color:#7b6c9c;color:#4e4070}
 .kb-subtab.on.t-talk{border-bottom-color:var(--acc);color:#6d4e16}
 .kb-subtab.on.t-emo{border-bottom-color:#4c6b8a;color:#2d455c}
+
+/* 场景要素与布局专项（B2 半身桌播实物展示）样式 */
+.se-banner{background:linear-gradient(180deg,#f7f5fc 0%,#fff 100%);border:1px solid #d5cce6;border-left:4px solid #7b6c9c;border-radius:10px;padding:10px 14px;margin-bottom:13px;font-size:12.2px;line-height:1.65;color:#3c3352}
+.se-banner b{color:#4e4070}
+.se-rule-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:8px 0 10px}
+.se-rule-card{border:1px solid var(--line);border-left:4px solid #8a8478;border-radius:9px;background:#fff;padding:9px 11px;display:flex;flex-direction:column;gap:4px;font-size:11.8px;line-height:1.52}
+.se-rule-card.pass{border-left-color:#567a38;background:#fafdf7}
+.se-rule-card.mid{border-left-color:#c98a2e;background:#fffdf7}
+.se-rule-card.fail{border-left-color:#b5624a;background:#fffafa}
+.se-rule-hd{display:flex;align-items:center;justify-content:space-between;gap:6px;font-weight:700;color:var(--ink)}
+.se-top3-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:9px 0}
+.se-act-card{border:1px solid #e6dfd0;border-top:3px solid #7b6c9c;border-radius:9px;background:#fdfcf8;padding:10px 12px;font-size:12px;line-height:1.58;color:#353128}
+.se-act-num{display:inline-flex;align-items:center;justify-content:center;width:19px;height:19px;border-radius:50%;background:#7b6c9c;color:#fff;font-size:11px;font-weight:700;margin-right:6px}
+.se-zone-layout{display:grid;grid-template-columns:310px 1fr;gap:14px;align-items:start}
+.se-zone-card{border:1px solid var(--line);border-left:4px solid var(--acc);border-radius:9px;background:#fdfcf8;padding:8px 11px;margin-bottom:8px;font-size:11.8px;line-height:1.55}
+.se-zone-card h4{margin:0 0 4px;font-size:12.8px;display:flex;align-items:center;justify-content:space-between;gap:6px}
+.se-tax-card{border:1px solid var(--line);border-top:3.5px solid #7b6c9c;border-radius:10px;background:#fff;padding:11px 13px;margin-bottom:10px}
+.se-tax-row{border-top:1px dashed #ebe4d5;padding:7px 0;font-size:12px;line-height:1.55}
+.se-tax-row:first-of-type{border-top:none;padding-top:2px}
+.se-dot{display:inline-block;width:10px;height:10px;border-radius:50%;vertical-align:-1px;margin:0 1px}
+.se-dot.pass{background:#567a38}.se-dot.mid{background:#d4982a}.se-dot.fail{background:#c8452a}.se-dot.na{background:#c9c3b6}
+.se-exclude-box{background:linear-gradient(180deg,#f2f6fb 0%,#fff 100%);border:1.5px solid #b9cde2;border-left:5px solid #4c6b8a;border-radius:11px;padding:14px 16px;margin-bottom:12px}
+.se-metrics5{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin:9px 0}
+@media(max-width:1280px){
+  .se-rule-grid,.se-top3-grid,.se-zone-layout,.se-metrics5{grid-template-columns:1fr}
+  .sess-main-tabs{flex-wrap:wrap}
+}
 
 .roi-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:11px;margin-top:8px}
 .roi-card{border:1px solid var(--line);border-top:4px solid var(--acc);border-radius:10px;background:#fff;padding:12px 13px;display:flex;flex-direction:column;gap:8px}
@@ -535,6 +564,7 @@ details.subfold summary{cursor:pointer;font-size:12px;font-weight:700;color:#6d4
 <script src="config.js"></script>
 <script src="data/overview.js"></script>
 <script src="data/lighting_kb.js"></script>
+<script src="data/scene_elements_kb.js"></script>
 <script>
 const OV = window.__UNIFIED_OV;
 const KB = OV.knowledge_base;
@@ -986,7 +1016,7 @@ function computeBenchmarkDiffTop3(D, lt, bm) {
   return top3;
 }
 
-let kbMainTab = "causal"; // causal | lighting | talk | emo
+let kbMainTab = "causal"; // causal | lighting | scene_el | talk | emo
 
 function switchToKB(tab) {
   if (tab) kbMainTab = tab;
@@ -1152,8 +1182,11 @@ function renderKBPage() {
               <li><b>压住主光硬比（≤1.85）</b>：加柔光箱或反光板，消除阴阳脸与油光高光溢出。</li>
             </ul>
             <div class="roi-ft">
-              <span>硬件 0 新增，调灯/换布 15 分钟生效</span>
-              <button class="btn grn" onclick="switchToKB('lighting')">查看 6 维实景图 →</button>
+              <span>硬件 0 新增，调灯/调贴片 15 分钟生效</span>
+              <div style="display:flex;gap:5px">
+                <button class="btn grn" onclick="switchToKB('lighting')">B1 打光 →</button>
+                <button class="btn" style="border-color:#c6bbe0;color:#4e4070;background:#f7f5fc" onclick="switchToKB('scene_el')">B2 要素布局 →</button>
+              </div>
             </div>
           </div>
 
@@ -1247,6 +1280,8 @@ function renderKBPage() {
     `;
   } else if (kbMainTab === "lighting") {
     bodyHtml = `<div id="kbLightSlot"></div>`;
+  } else if (kbMainTab === "scene_el") {
+    bodyHtml = `<div id="kbSceneElSlot"></div>`;
   } else if (kbMainTab === "talk") {
     bodyHtml = `
       <div class="panel">
@@ -1320,7 +1355,7 @@ function renderKBPage() {
     <h1>统一复盘知识库 · 一张因果网</h1>
     <div class="sub">
       <span class="badge" style="background:#3c5874">${sampleBadge}</span>
-      <span class="tg g">A 等级 → B 场景打光(6维) → C 话术锚点(12项) → D 情绪表现(6维)</span>
+      <span class="tg g">A 等级 → B1 场景打光(6维) + B2 场景要素布局(6规则) → C 话术锚点(12项) → D 情绪表现(6维)</span>
       <span class="tg y">所有维度统一挂载，按投入产出比（ROI）排序落地</span>
     </div>
 
@@ -1329,7 +1364,10 @@ function renderKBPage() {
         <span>🧭 因果总纲 &amp; ROI 优先级</span>
       </button>
       <button class="kb-subtab t-lt ${kbMainTab==='lighting'?'on':''}" onclick="switchToKB('lighting')">
-        <span>🎬 B · 场景与打光（6维）</span>
+        <span>🎬 B1 · 场景与打光（6维）</span>
+      </button>
+      <button class="kb-subtab t-sceneel ${kbMainTab==='scene_el'?'on':''}" onclick="switchToKB('scene_el')">
+        <span>🧩 B2 · 场景要素与布局（半身桌播）</span>
       </button>
       <button class="kb-subtab t-talk ${kbMainTab==='talk'?'on':''}" onclick="switchToKB('talk')">
         <span>💬 C · 话术锚点（12项）</span>
@@ -1344,6 +1382,8 @@ function renderKBPage() {
 
   if (kbMainTab === "lighting") {
     renderLightingPage("kbLightSlot");
+  } else if (kbMainTab === "scene_el") {
+    renderSceneElementsKBPage("kbSceneElSlot");
   }
 }
 
@@ -1965,6 +2005,12 @@ function renderSessionPage(D, initTab) {
   const activeTab = initTab || "talk";
   const ltSess = window.__LIGHTING_KB && window.__LIGHTING_KB.sessions_31 ? window.__LIGHTING_KB.sessions_31[m.id] : null;
   const ltBadge = ltSess ? `<span class="tg ${esc(ltSess.tier_cls)}" style="font-size:10px;padding:0 5px">已拆打光</span>` : `<span class="tg" style="font-size:10px;padding:0 5px">基础</span>`;
+  const seSess = window.__SCENE_EL_KB && window.__SCENE_EL_KB.sessions ? window.__SCENE_EL_KB.sessions[m.id] : null;
+  const seBadge = !seSess
+    ? `<span class="tg" style="font-size:10px;padding:0 5px">待析</span>`
+    : (!seSess.adapted
+        ? `<span class="tg b" style="font-size:10px;padding:0 5px">门禁拦截</span>`
+        : `<span class="tg ${esc(seSess.tier_cls)}" style="font-size:10px;padding:0 5px">${seSess.pass_cnt}绿/${seSess.fail_cnt}红</span>`);
 
   rightPane.innerHTML = `
     <h1>${esc(m.id)} · ${esc(m.name)} ${m.is_new?'<span class="badge" style="background:#c8452a;vertical-align:2px">NEW</span>':''}</h1>
@@ -2004,7 +2050,7 @@ function renderSessionPage(D, initTab) {
       </div>
     </div>
 
-    <!-- 单场核心四页切换栏：全局诊断 / 话术 / 情绪 / 场景 -->
+    <!-- 单场核心五页切换栏：全局诊断 / 话术 / 情绪 / 场景打光 / 场景要素布局 -->
     <div class="sess-main-tabs">
       <button class="sess-tab-btn t-global ${activeTab==='global'?'on':''}" id="sessTabGlobal" onclick="switchSessMainTab('global')">
         <span>🧭 全局诊断</span><span class="tg" style="font-size:10px;padding:0 5px">因果链 · ROI改法</span>
@@ -2017,6 +2063,9 @@ function renderSessionPage(D, initTab) {
       </button>
       <button class="sess-tab-btn t-scene ${activeTab==='scene'?'on':''}" id="sessTabScene" onclick="switchSessMainTab('scene')">
         <span>🎬 场景与打光</span>${ltBadge}
+      </button>
+      <button class="sess-tab-btn t-sceneel ${activeTab==='scene_el'?'on':''}" id="sessTabSceneEl" onclick="switchSessMainTab('scene_el')">
+        <span>🧩 场景要素与布局</span>${seBadge}
       </button>
     </div>
 
@@ -2163,10 +2212,16 @@ function renderSessionPage(D, initTab) {
     <div class="sess-tab-pane ${activeTab==='scene'?'on':''}" id="sessPaneScene">
       <div id="sessSceneBox"></div>
     </div>
+
+    <!-- ==================== 页签四：场景要素与布局（半身桌播专项） ==================== -->
+    <div class="sess-tab-pane ${activeTab==='scene_el'?'on':''}" id="sessPaneSceneEl">
+      <div id="sessSceneElBox"></div>
+    </div>
   `;
 
   initSessionWidgets(D);
   renderSessionScenePane(m.id);
+  renderSessionSceneElPane(m.id);
 }
 
 function buildSessionGlobalHtml(D, advices) {
@@ -2400,6 +2455,7 @@ function buildSessionGlobalHtml(D, advices) {
         </div>
         <div class="g-verdict-tags">
           <button class="btn grn" onclick="switchSessMainTab('scene')">🎬 看打光 L1/L3</button>
+          <button class="btn" style="border-color:#c6bbe0;color:#4e4070;background:#f7f5fc" onclick="switchSessMainTab('scene_el')">🧩 看场景要素与布局</button>
           <button class="btn on" onclick="switchSessMainTab('talk')">💬 看 12 锚点与原话</button>
           <button class="btn blu" onclick="switchSessMainTab('emo')">🎭 看 6 抓拍与走势</button>
           <button class="btn" onclick="switchToKB('causal')">📚 回统一知识库</button>
@@ -2456,12 +2512,13 @@ function buildSessionGlobalHtml(D, advices) {
 
 function switchSessMainTab(tab) {
   currentSessMainTab = tab;
-  [["global","Global"],["talk","Talk"],["emo","Emo"],["scene","Scene"]].forEach(([k, cap]) => {
+  [["global","Global"],["talk","Talk"],["emo","Emo"],["scene","Scene"],["scene_el","SceneEl"]].forEach(([k, cap]) => {
     document.getElementById("sessTab" + cap)?.classList.toggle("on", k === tab);
     document.getElementById("sessPane" + cap)?.classList.toggle("on", k === tab);
   });
   if (tab === "talk" || tab === "global") drawMegaChart();
   if (tab === "scene" && currentSessId) renderSessionScenePane(currentSessId);
+  if (tab === "scene_el" && currentSessId) renderSessionSceneElPane(currentSessId);
 }
 
 function switchMode(mode) {
@@ -3267,8 +3324,9 @@ function renderSessionScenePane(sid) {
     : "";
 
   box.innerHTML = `
-    <div class="lt-method-bar" style="margin-bottom:11px">
-      <b>🎬 场景维度总架构（5 维）：</b>当前已完成全量 31 场 <b>「灯光与曝光」</b>马哥三层证据链深度分析；其余 4 维（颜色搭配 / 面料材质 / 主播形象 / 道具贴片）已预留基础摘要与扩展槽位，可随时继续补充标准。
+    <div class="lt-method-bar" style="margin-bottom:11px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+      <div><b>🎬 场景维度总架构：</b>本页展示 <b>B1 灯光与曝光</b>（马哥三层证据链）；<b>B2 场景要素、空间位置与 UI 防遮挡</b>（半身桌播实物展示专项）已在右侧独立页签完整落地。</div>
+      <button class="btn" style="border-color:#c6bbe0;color:#4e4070;background:#f7f5fc" onclick="switchSessMainTab('scene_el')">🧩 进入本场「场景要素与布局」报告 →</button>
     </div>
 
     <div class="panel">
@@ -3741,6 +3799,726 @@ function renderLightingPage(targetId) {
     </div>
   `;
   drawLtForest();
+}
+
+// =========================================================================
+// 8. B2 场景要素与布局专项引擎（保健品/功能食品 · 半身桌播+实物展示）
+// =========================================================================
+const SE = window.__SCENE_EL_KB;
+let seTaxFilter = "ALL";
+let seTblFilter = "ALL";
+let seTblSort = "fail_cnt", seTblDir = -1;
+let seSessFrameMode = {};   // sid -> "main" | "alt"
+let seSessLayerMode = {};   // sid -> "all" | "ui"
+let seCalState = {};
+try { seCalState = JSON.parse(localStorage.getItem("se_cal_v1") || "{}"); } catch(e) { seCalState = {}; }
+
+function saveSeCal() {
+  try { localStorage.setItem("se_cal_v1", JSON.stringify(seCalState)); } catch(e) {}
+}
+function toggleSeCal(sid, metric) {
+  const k = sid + ":" + metric;
+  const cur = seCalState[k] || "pending";
+  seCalState[k] = cur === "pending" ? "hit" : (cur === "hit" ? "miss" : "pending");
+  saveSeCal();
+  if (activeView === "session" && currentSessId === sid) renderSessionSceneElPane(sid);
+  if (activeView === "kb" && kbMainTab === "scene_el") renderSceneElementsKBPage("kbSceneElSlot");
+}
+
+function buildSceneZoneDiagramSVG() {
+  // 抖音 540x1174 竖屏五区空间职责 & UI 遮挡热区直观示意图
+  const W = 290, H = 560;
+  const px = 22, py = 24, pw = 246, ph = 512;
+  const rx = v => (px + pw * v / 100).toFixed(1);
+  const ry = v => (py + ph * v / 100).toFixed(1);
+  const rw = v => (pw * v / 100).toFixed(1);
+  const rh = v => (ph * v / 100).toFixed(1);
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" style="width:100%;max-width:300px;background:#faf8f3;border:1px solid #e4dccb;border-radius:12px;font-family:-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif">
+    <rect x="${px-4}" y="${py-6}" width="${pw+8}" height="${ph+12}" rx="18" fill="#23211d" stroke="#5b5446" stroke-width="2"/>
+    <rect x="${px}" y="${py}" width="${pw}" height="${ph}" rx="13" fill="#fcfaf4"/>
+
+    <!-- 顶部系统状态栏 -->
+    <rect x="${rx(0)}" y="${ry(0)}" width="${rw(100)}" height="${rh(11.5)}" rx="10" fill="#e6e2d8"/>
+    <text x="${rx(50)}" y="${ry(6.8)}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#5c564a">系统栏 / 主播头像 / 在线人数 (Y:0–11.5%)</text>
+
+    <!-- Z1 顶部黄金钩子区 -->
+    <rect x="${rx(2)}" y="${ry(12)}" width="${rw(96)}" height="${rh(14)}" rx="5" fill="#fdf3dc" stroke="#a8792a" stroke-width="1.6"/>
+    <text x="${rx(50)}" y="${ry(18)}" text-anchor="middle" font-size="10.8" font-weight="800" fill="#7a5210">Z1 顶部黄金钩子区 (11–26%)</text>
+    <text x="${rx(50)}" y="${ry(23)}" text-anchor="middle" font-size="8.8" fill="#6d4e16">放硬参数 / 直接破价 / 人群分流 · 禁放空口号</text>
+
+    <!-- Z2 侧边信息区（左 + 右） -->
+    <rect x="${rx(2)}" y="${ry(27.5)}" width="${rw(22)}" height="${rh(22)}" rx="4" fill="#e8f0f7" stroke="#4c6b8a" stroke-width="1.3"/>
+    <text x="${rx(13)}" y="${ry(36.5)}" text-anchor="middle" font-size="9" font-weight="700" fill="#2d455c">Z2 左卡</text>
+    <text x="${rx(13)}" y="${ry(41)}" text-anchor="middle" font-size="7.8" fill="#3c5874">适用人群</text>
+    <text x="${rx(13)}" y="${ry(44.5)}" text-anchor="middle" font-size="7.8" fill="#3c5874">核心成分</text>
+
+    <rect x="${rx(76)}" y="${ry(27.5)}" width="${rw(22)}" height="${rh(22)}" rx="4" fill="#e8f0f7" stroke="#4c6b8a" stroke-width="1.3"/>
+    <text x="${rx(87)}" y="${ry(36.5)}" text-anchor="middle" font-size="9" font-weight="700" fill="#2d455c">Z2 右卡</text>
+    <text x="${rx(87)}" y="${ry(41)}" text-anchor="middle" font-size="7.8" fill="#3c5874">分龄吃法</text>
+    <text x="${rx(87)}" y="${ry(44.5)}" text-anchor="middle" font-size="7.8" fill="#3c5874">满赠/售后</text>
+
+    <!-- Z3 中景主播与手卡展开区 -->
+    <rect x="${rx(26)}" y="${ry(27.5)}" width="${rw(48)}" height="${rh(22)}" rx="5" fill="#e6f5f1" stroke="#2e8b7a" stroke-width="1.5"/>
+    <text x="${rx(50)}" y="${ry(36.5)}" text-anchor="middle" font-size="10.2" font-weight="800" fill="#1f6154">Z3 主播 + 手卡区</text>
+    <text x="${rx(50)}" y="${ry(41.5)}" text-anchor="middle" font-size="8.4" fill="#28584d">专业/健康穿搭 · 举A3大牌</text>
+    <text x="${rx(50)}" y="${ry(45.5)}" text-anchor="middle" font-size="8.2" fill="#28584d">背景净墙零穿帮</text>
+
+    <!-- Z4 前景桌台实物展示区 -->
+    <rect x="${rx(4)}" y="${ry(51)}" width="${rw(92)}" height="${rh(20)}" rx="5" fill="#eaf4e3" stroke="#567a38" stroke-width="1.6"/>
+    <text x="${rx(50)}" y="${ry(58.5)}" text-anchor="middle" font-size="10.6" font-weight="800" fill="#2e4a1b">Z4 前景桌台实物区 (50–72%)</text>
+    <text x="${rx(50)}" y="${ry(63.8)}" text-anchor="middle" font-size="8.6" fill="#3c5c22">主推瓶盒阵列 + 参照物（摇摇杯/赠品杯/实物换算）</text>
+    <text x="${rx(50)}" y="${ry(68)}" text-anchor="middle" font-size="8.2" fill="#4d702f">控面光防白包装反光过曝 · 清走纸巾/私物</text>
+
+    <!-- 安全区硬分界线 Y=72% -->
+    <line x1="${rx(0)}" y1="${ry(72)}" x2="${rx(100)}" y2="${ry(72)}" stroke="#c8452a" stroke-width="2" stroke-dasharray="5 3"/>
+    <rect x="${rx(22)}" y="${ry(70.3)}" width="${rw(56)}" height="14" rx="4" fill="#c8452a"/>
+    <text x="${rx(50)}" y="${ry(72.3)}" text-anchor="middle" font-size="8.5" font-weight="700" fill="#fff">⚠ 安全区红线 Y=72%（以下禁放核心字）</text>
+
+    <!-- Z5 底部平台 UI 遮挡禁区 -->
+    <rect x="${rx(1.5)}" y="${ry(73.5)}" width="${rw(63.5)}" height="${rh(18.5)}" rx="4" fill="rgba(181,98,74,0.2)" stroke="#b5624a" stroke-width="1.4" stroke-dasharray="4 2"/>
+    <text x="${rx(33)}" y="${ry(81.5)}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#8a291c">左下公屏弹幕死区</text>
+    <text x="${rx(33)}" y="${ry(86.2)}" text-anchor="middle" font-size="8" fill="#8a291c">X:0–65% · Y:72.5–92.5%</text>
+
+    <rect x="${rx(67)}" y="${ry(73.5)}" width="${rw(31.5)}" height="${rh(18.5)}" rx="4" fill="rgba(181,98,74,0.28)" stroke="#b5624a" stroke-width="1.4" stroke-dasharray="4 2"/>
+    <text x="${rx(82.8)}" y="${ry(81.5)}" text-anchor="middle" font-size="9.2" font-weight="700" fill="#8a291c">商品弹窗</text>
+    <text x="${rx(82.8)}" y="${ry(86.2)}" text-anchor="middle" font-size="7.8" fill="#8a291c">或底部横条卡</text>
+
+    <rect x="${rx(1.5)}" y="${ry(93)}" width="${rw(97)}" height="${rh(6)}" rx="4" fill="#e6e2d8"/>
+    <text x="${rx(50)}" y="${ry(96.8)}" text-anchor="middle" font-size="8.6" fill="#5c564a">底部输入框与点赞/购物车栏 (Y:92.5–100%)</text>
+  </svg>`;
+}
+
+function buildSceneElementSVG(s, opts) {
+  const o = opts || {};
+  const img = (o.useAlt && s.alt_img) ? s.alt_img : s.display_img;
+  const layer = o.layer || "all"; // all | ui
+  const badgeText = o.badge || `场景要素与 UI 防遮挡实测 · ${s.sid} ${s.name}`;
+
+  const padL = 12, topBar = 34, botBar = 28;
+  const imgBoxW = 248, imgBoxH = 508; // 匹配 540x1174 竖屏比例，手机画面细节超大超清
+  const W = 680, H = topBar + imgBoxH + botBar + 12;
+  const iw = 540, ih = 1174;
+  const scale = Math.min(imgBoxW / iw, imgBoxH / ih);
+  const rw = iw * scale, rh = ih * scale;
+  const rx0 = padL + (imgBoxW - rw) / 2;
+  const ry0 = topBar + 6 + (imgBoxH - rh) / 2;
+  const toX = p => rx0 + (p / 100) * rw;
+  const toY = p => ry0 + (p / 100) * rh;
+
+  // 1) 抖音原生 UI 遮挡热区半透明叠加层
+  let uiSvg = "";
+  const activeUi = s.card_style === "bar"
+    ? ["top_sys", "comment", "card_bar", "bottom_nav"]
+    : ["top_sys", "comment", "card_right", "bottom_nav"];
+  (SE.ui_zones || []).forEach(z => {
+    if (!activeUi.includes(z.id)) return;
+    const [zx, zy, zw, zh] = z.box;
+    const isDanger = z.id !== "top_sys" && z.id !== "bottom_nav";
+    uiSvg += `
+      <rect x="${toX(zx).toFixed(1)}" y="${toY(zy).toFixed(1)}" width="${(zw/100*rw).toFixed(1)}" height="${(zh/100*rh).toFixed(1)}"
+            fill="${isDanger ? 'rgba(220,58,42,0.18)' : 'rgba(120,120,120,0.12)'}"
+            stroke="${isDanger ? '#ff6b57' : '#9c9484'}" stroke-width="${isDanger ? '1.3' : '0.8'}" stroke-dasharray="4 3"/>
+    `;
+  });
+  // Y=72% 安全红线
+  uiSvg += `
+    <line x1="${rx0.toFixed(1)}" y1="${toY(72).toFixed(1)}" x2="${(rx0+rw).toFixed(1)}" y2="${toY(72).toFixed(1)}" stroke="#ff6b57" stroke-width="1.6" stroke-dasharray="6 3"/>
+    <rect x="${(rx0+4).toFixed(1)}" y="${(toY(72)-13).toFixed(1)}" width="94" height="13" rx="3" fill="rgba(181,46,32,0.9)"/>
+    <text x="${(rx0+8).toFixed(1)}" y="${(toY(72)-3.5).toFixed(1)}" font-size="8.6" font-weight="700" fill="#fff">UI遮挡红线 Y=72%</text>
+  `;
+
+  // 2) 要素定位框 + 右侧说明卡片
+  const pal = {
+    good: { stroke: "#6cd96c", tag: "#2e6b2e", txt: "#d9f7d9", lbl: "有效/达标" },
+    warn: { stroke: "#f2a93b", tag: "#7c4f10", txt: "#ffebc7", lbl: "偏弱/需优" },
+    bad:  { stroke: "#ff6b57", tag: "#8a291c", txt: "#ffd7d1", lbl: "硬伤/被挡" }
+  };
+  const els = (s.elements || []).slice(0, 6);
+  const cardX = padL + imgBoxW + 24;
+  const cardW = W - cardX - 12;
+  const n = Math.max(1, els.length);
+  const cardGap = 8;
+  const cardH = Math.min(96, Math.max(66, Math.floor((imgBoxH - (n - 1) * cardGap) / n)));
+  const startY = topBar + 6 + Math.max(0, Math.floor((imgBoxH - (n * cardH + (n - 1) * cardGap)) / 2));
+
+  const wrapCh = (str, lim) => {
+    const out = []; let t = String(str || "");
+    while (t.length > lim) { out.push(t.slice(0, lim)); t = t.slice(lim); }
+    if (t) out.push(t);
+    return out.slice(0, 2);
+  };
+
+  let boxesSvg = "", linesSvg = "", cardsSvg = "";
+  const nums = ["①","②","③","④","⑤","⑥"];
+  els.forEach((el, i) => {
+    const p = pal[el.status] || pal.warn;
+    const [bxp, byp, bwp, bhp] = el.box;
+    const bx = toX(bxp), by = toY(byp), bw = Math.max(12, bwp / 100 * rw), bh = Math.max(12, bhp / 100 * rh);
+    const dash = el.status === "good" ? "" : 'stroke-dasharray="5 3"';
+
+    if (layer === "all" || el.status === "bad") {
+      boxesSvg += `
+        <rect x="${bx.toFixed(1)}" y="${by.toFixed(1)}" width="${bw.toFixed(1)}" height="${bh.toFixed(1)}" rx="4" fill="none" stroke="${p.stroke}" stroke-width="1.8" ${dash}/>
+        <circle cx="${(bx+8.5).toFixed(1)}" cy="${(by+8.5).toFixed(1)}" r="8" fill="${p.stroke}" stroke="#141311" stroke-width="1.1"/>
+        <text x="${(bx+8.5).toFixed(1)}" y="${(by+12).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="700" fill="#141311">${i+1}</text>
+      `;
+    }
+
+    const cy = startY + i * (cardH + cardGap);
+    const anchorX = Math.min(rx0 + rw, bx + bw);
+    const anchorY = by + bh * 0.5;
+    const midX = padL + imgBoxW + 11;
+    const targetY = cy + cardH * 0.5;
+    if (layer === "all" || el.status === "bad") {
+      linesSvg += `
+        <circle cx="${anchorX.toFixed(1)}" cy="${anchorY.toFixed(1)}" r="3" fill="${p.stroke}"/>
+        <polyline points="${anchorX.toFixed(1)},${anchorY.toFixed(1)} ${midX.toFixed(1)},${anchorY.toFixed(1)} ${midX.toFixed(1)},${targetY.toFixed(1)} ${cardX},${targetY.toFixed(1)}" fill="none" stroke="${p.stroke}" stroke-width="1.4" opacity="0.85"/>
+      `;
+    }
+    const titleStr = `${nums[i]||i+1} [${el.cat}·${el.zone}] ${el.label}`;
+    const titleShort = titleStr.length > 26 ? titleStr.slice(0, 25) + "…" : titleStr;
+    const noteLines = wrapCh(el.note, 29);
+    const occBadge = el.occluded_pct >= 15
+      ? `<text x="${cardX+cardW-8}" y="${cy+cardH-8}" text-anchor="end" font-size="9.6" font-weight="700" fill="#ff8f7e">UI遮挡 ${el.occluded_pct}%</text>`
+      : `<text x="${cardX+cardW-8}" y="${cy+cardH-8}" text-anchor="end" font-size="9.4" fill="#8cc48c">安全区无遮挡</text>`;
+
+    cardsSvg += `
+      <g>
+        <rect x="${cardX}" y="${cy}" width="${cardW}" height="${cardH}" rx="7" fill="#24221e" stroke="${p.stroke}" stroke-width="1.3"/>
+        <rect x="${cardX}" y="${cy}" width="5" height="${cardH}" rx="2" fill="${p.stroke}"/>
+        <text x="${cardX+11}" y="${cy+19}" font-size="11.4" font-weight="700" fill="${p.txt}">${esc(titleShort)}</text>
+        <rect x="${cardX+cardW-62}" y="${cy+7}" width="54" height="15" rx="4" fill="${p.tag}"/>
+        <text x="${cardX+cardW-35}" y="${cy+18}" text-anchor="middle" font-size="9.2" font-weight="600" fill="${p.txt}">${p.lbl}</text>
+        ${noteLines.map((ln, li) => `<text x="${cardX+11}" y="${cy+36+li*14}" font-size="10.4" fill="#dcd5c7">${esc(ln)}</text>`).join("")}
+        <text x="${cardX+11}" y="${cy+cardH-8}" font-size="9.2" fill="#9c9484">位置 X:${Math.round(bxp)}–${Math.round(bxp+bwp)}% Y:${Math.round(byp)}–${Math.round(byp+bhp)}%</text>
+        ${occBadge}
+      </g>
+    `;
+  });
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" style="background:#181714;font-family:-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif">
+    <rect x="0" y="0" width="${W}" height="${topBar}" fill="#25231e"/>
+    <text x="12" y="21" font-size="12" font-weight="700" fill="#f5efe2">${esc(badgeText)}</text>
+    <text x="${W-12}" y="21" text-anchor="end" font-size="10" fill="#d9c698">🔍 点击放大查看</text>
+
+    <rect x="${padL}" y="${topBar+6}" width="${imgBoxW}" height="${imgBoxH}" rx="6" fill="#100f0d" stroke="#3a362e"/>
+    <image href="${esc(img)}" x="${rx0.toFixed(1)}" y="${ry0.toFixed(1)}" width="${rw.toFixed(1)}" height="${rh.toFixed(1)}" preserveAspectRatio="none"/>
+
+    <g class="lt-ann-overlay">
+      ${uiSvg}
+      ${boxesSvg}
+      ${linesSvg}
+    </g>
+    ${cardsSvg}
+
+    <rect x="0" y="${H-botBar}" width="${W}" height="${botBar}" fill="#22201c"/>
+    <circle cx="20" cy="${H-14}" r="4.5" fill="#6cd96c"/><text x="29" y="${H-10.5}" font-size="10.2" fill="#d8d2c5">有效达标</text>
+    <circle cx="96" cy="${H-14}" r="4.5" fill="#f2a93b"/><text x="105" y="${H-10.5}" font-size="10.2" fill="#d8d2c5">偏弱待优</text>
+    <circle cx="172" cy="${H-14}" r="4.5" fill="#ff6b57"/><text x="181" y="${H-10.5}" font-size="10.2" fill="#d8d2c5">硬伤 / 被遮挡</text>
+    <rect x="275" y="${H-19}" width="16" height="9" fill="rgba(220,58,42,0.22)" stroke="#ff6b57" stroke-dasharray="3 2"/><text x="296" y="${H-10.5}" font-size="10.2" fill="#d8d2c5">抖音原生UI遮挡热区</text>
+    <text x="${W-12}" y="${H-10.5}" text-anchor="end" font-size="9.6" fill="#9c9484">半身桌播+实物展示专项 · 实景坐标</text>
+  </svg>`;
+}
+
+// -------------------------------------------------------------------------
+// 单场第 5 栏报告：「🧩 场景要素与布局」
+// -------------------------------------------------------------------------
+function renderSessionSceneElPane(sid) {
+  const box = document.getElementById("sessSceneElBox");
+  if (!box || !SE || !SE.sessions) return;
+  const s = SE.sessions[sid];
+  if (!s) {
+    box.innerHTML = `<div class="panel"><div class="mut">暂未找到该场场景要素分析数据。</div></div>`;
+    return;
+  }
+  const fMode = seSessFrameMode[sid] || "main";
+  const lMode = seSessLayerMode[sid] || "all";
+  const svgStr = buildSceneElementSVG(s, {
+    useAlt: fMode === "alt",
+    layer: lMode,
+    badge: `场景要素与 UI 遮挡定位 · ${s.sid} ${s.name}${fMode==='alt'?'（对照/手卡帧）':'（主代表帧）'}`
+  });
+  const mid = registerModalSvg(`${s.sid} ${s.name} · 场景要素与 UI 遮挡标注图`, svgStr);
+
+  // 分支 A：形态门禁拦截（如 32 彩虹夫妇 / 33 任真姐）
+  if (!s.adapted) {
+    box.innerHTML = `
+      <div class="se-exclude-box">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:7px">
+          <div style="font-size:15px;font-weight:800;color:#2d455c">🛡 前置边界门禁拦截 · 本场不适用「半身桌播+实物展示」专项打分</div>
+          <div style="display:flex;gap:6px">
+            <span class="tg b" style="font-weight:700">${esc(s.tier)}</span>
+            <button class="btn blu" onclick="switchToKB('scene_el')">📚 查看要素知识库与边界条件</button>
+          </div>
+        </div>
+        <div style="font-size:12.6px;line-height:1.68;color:#2f2c26;margin-bottom:8px">${esc(s.exclude_reason)}</div>
+        <div class="note" style="margin-top:0"><b>📌 客观视觉速记（仅供业务参考，不计入半身桌播规则库）：</b>${esc(s.quick_obs)}</div>
+      </div>
+
+      <div class="panel">
+        <h2>
+          <span>🖼 本场原图形态留证（点击可放大）</span>
+          <div style="display:flex;gap:6px">
+            ${s.alt_img && s.alt_img !== s.display_img ? `
+              <button class="btn ${fMode==='main'?'on':''}" onclick="seSessFrameMode['${esc(sid)}']='main';renderSessionSceneElPane('${esc(sid)}')">主代表帧</button>
+              <button class="btn ${fMode==='alt'?'on':''}" onclick="seSessFrameMode['${esc(sid)}']='alt';renderSessionSceneElPane('${esc(sid)}')">对照帧</button>
+            ` : ""}
+            <button class="lt-orig-toggle" onclick="toggleCardOrig('seSvgWrap_${esc(sid)}', this)">🖼 看原图</button>
+          </div>
+        </h2>
+        <div class="lt-ex-svgwrap" id="seSvgWrap_${esc(sid)}" onclick="openModalById('${mid}')">${svgStr}</div>
+      </div>
+
+      <div class="panel">
+        <h2>💡 附带参考建议</h2>
+        <div class="se-top3-grid">
+          ${(s.top3_actions || []).map((act, i) => `<div class="se-act-card"><span class="se-act-num">${i+1}</span>${esc(act)}</div>`).join("")}
+        </div>
+      </div>
+    `;
+    return;
+  }
+
+  // 分支 B：32 场适配「半身桌播+实物展示」完整三层诊断报告
+  const m = s.metrics || {};
+  const ruleMap = {};
+  (SE.rules || []).forEach(r => { ruleMap[r.id] = r; });
+
+  const ipWarn = s.boundary_tag === "ip_repurchase"
+    ? `<span class="tg b" style="font-weight:700">📌 强复购大 IP 边界（东方甄选：跨品牌对标已单列）</span>`
+    : "";
+
+  const ruleStatusMeta = {
+    pass: { icon: "✅", lbl: "通过", cls: "g" },
+    mid:  { icon: "◐",  lbl: "待优化", cls: "y" },
+    fail: { icon: "❌", lbl: "硬伤", cls: "r" }
+  };
+
+  const ruleCardsHtml = ["R1","R2","R3","R4","R5","R6"].map(rid => {
+    const r = ruleMap[rid];
+    const st = s.rules[rid] || "mid";
+    const rm = ruleStatusMeta[st] || ruleStatusMeta.mid;
+    const stdTxt = st === "pass" ? r.std_good : (st === "mid" ? r.std_mid : r.std_bad);
+    return `
+      <div class="se-rule-card ${st}">
+        <div class="se-rule-hd">
+          <span>${rm.icon} ${esc(rid)} · ${esc(r.short)}</span>
+          <span class="tg ${rm.cls}" style="font-weight:700">${rm.lbl}</span>
+        </div>
+        <div class="mut">${esc(r.weight)} · ${esc(r.group)}</div>
+        <div style="color:#3f3b32">${esc(stdTxt.slice(0, 68))}${stdTxt.length>68?'…':''}</div>
+      </div>
+    `;
+  }).join("");
+
+  const elemRowsHtml = (s.elements || []).map((el, idx) => {
+    const stCls = el.status === "good" ? "g" : (el.status === "warn" ? "y" : "r");
+    const stLbl = el.status === "good" ? "有效" : (el.status === "warn" ? "待优" : "硬伤");
+    const occCls = el.occluded_pct >= 35 ? "j no" : (el.occluded_pct >= 15 ? "j mid" : "j ok");
+    return `<tr>
+      <td class="l"><b>${idx+1}</b></td>
+      <td class="l"><span class="tg b">${esc(el.cat)}</span></td>
+      <td class="l"><b>${esc(el.zone)}</b></td>
+      <td class="l" style="white-space:normal"><b>${esc(el.label)}</b></td>
+      <td>X:${Math.round(el.box[0])}–${Math.round(el.box[0]+el.box[2])}%<br><span class="mut">Y:${Math.round(el.box[1])}–${Math.round(el.box[1]+el.box[3])}%</span></td>
+      <td class="${occCls}">${el.occluded_pct > 0 ? el.occluded_pct + '%' : '0%'}${el.hit_ui_zones && el.hit_ui_zones.length ? `<div class="mut" style="font-size:9.6px">${esc(el.hit_ui_zones.join(' / '))}</div>` : ''}</td>
+      <td><span class="tg ${stCls}" style="font-weight:700">${stLbl}</span></td>
+      <td class="l" style="white-space:normal;color:#3f3b32">${esc(el.note)}</td>
+    </tr>`;
+  }).join("");
+
+  const calMetrics = [["elem","元素识别准确"],["occ","遮挡判定准确"],["fix","改法可落地"]];
+  const calBtns = calMetrics.map(([mk, ml]) => {
+    const st = seCalState[sid + ":" + mk] || "pending";
+    const lbl = st === "hit" ? `✓ ${ml}` : (st === "miss" ? `✕ ${ml}待调` : `○ ${ml}`);
+    return `<button class="lt-cal-btn ${st}" onclick="toggleSeCal('${esc(sid)}','${mk}')">${lbl}</button>`;
+  }).join("");
+
+  const diffAbs = m.prod_face_diff != null ? Math.abs(m.prod_face_diff) : null;
+  const diffCol = diffAbs == null ? "var(--ink)" : (diffAbs >= 42 ? "#b5624a" : (diffAbs >= 25 ? "#8a6a2f" : "#426427"));
+  const overCol = m.prod_overexp_pct == null ? "var(--ink)" : (m.prod_overexp_pct >= 18 ? "#b5624a" : (m.prod_overexp_pct >= 10 ? "#8a6a2f" : "#426427"));
+  const occCol  = m.max_ui_overlap_pct >= 35 ? "#b5624a" : (m.max_ui_overlap_pct >= 15 ? "#8a6a2f" : "#426427");
+
+  box.innerHTML = `
+    <!-- 第一层：老板一页看懂（分级结论 + 对标入口 + Top 3 立改动作） -->
+    <div class="panel" style="border-left:4px solid ${s.tier_cls==='g'?'#567a38':(s.tier_cls==='y'?'#c98a2e':'#b5624a')}">
+      <h2>
+        <span>🧩 一、场景要素与布局总评（保健品半身桌播实物展示专项）</span>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+          <span class="tg ${esc(s.tier_cls)}" style="font-weight:700">${esc(s.tier)}（${s.pass_cnt}绿 / ${s.mid_cnt}黄 / ${s.fail_cnt}红）</span>
+          ${ipWarn}
+          ${s.benchmark_sid && s.benchmark_sid !== s.sid ? `<button class="btn grn" onclick="switchToSession('${esc(s.benchmark_sid)}', null, 'scene_el')">⇄ 对照标杆：${esc(s.benchmark_sid)}号场</button>` : ""}
+          <button class="btn" style="border-color:#c6bbe0;color:#4e4070;background:#f7f5fc" onclick="switchToKB('scene_el')">📚 查看判断标准知识库</button>
+        </div>
+      </h2>
+      <div class="macro-hl" style="margin-bottom:8px">${esc(s.summary_one)}</div>
+      <div style="font-size:12px;font-weight:700;color:#4e4070;margin-bottom:4px">🛠 本场高杠杆 Top 3 优先整改动作（当天可改、零新增硬件）：</div>
+      <div class="se-top3-grid">
+        ${(s.top3_actions || []).map((act, i) => `<div class="se-act-card"><span class="se-act-num">${i+1}</span>${esc(act)}</div>`).join("")}
+      </div>
+    </div>
+
+    <!-- 第二层：实景要素/UI遮挡标注图 + 半身桌播专属物理实测条 -->
+    <div class="panel">
+      <h2>
+        <span>🔍 二、实景要素定位、抖音 UI 防遮挡与人-货打光实测</span>
+        <div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center">
+          ${s.alt_img && s.alt_img !== s.display_img ? `
+            <button class="btn ${fMode==='main'?'on':''}" onclick="seSessFrameMode['${esc(sid)}']='main';renderSessionSceneElPane('${esc(sid)}')">主代表帧</button>
+            <button class="btn ${fMode==='alt'?'on':''}" onclick="seSessFrameMode['${esc(sid)}']='alt';renderSessionSceneElPane('${esc(sid)}')">手卡/对照帧</button>
+            <span style="color:var(--line)">|</span>
+          ` : ""}
+          <button class="btn ${lMode==='all'?'on':''}" onclick="seSessLayerMode['${esc(sid)}']='all';renderSessionSceneElPane('${esc(sid)}')">全部要素+UI热区</button>
+          <button class="btn red ${lMode==='ui'?'on':''}" onclick="seSessLayerMode['${esc(sid)}']='ui';renderSessionSceneElPane('${esc(sid)}')">仅高亮硬伤/遮挡</button>
+          <button class="lt-orig-toggle" onclick="toggleCardOrig('seSvgWrap_${esc(sid)}', this)">🖼 看原图</button>
+        </div>
+      </h2>
+
+      <div class="lt-ex-svgwrap" id="seSvgWrap_${esc(sid)}" onclick="openModalById('${mid}')">${svgStr}</div>
+
+      <div class="se-metrics5">
+        <div class="lt-mcell"><b style="color:${occCol}">${m.max_ui_overlap_pct}%</b><span>核心背书 UI 遮挡率</span></div>
+        <div class="lt-mcell"><b style="color:${m.face_lum>=170?'#426427':(m.face_lum<148?'#b5624a':'#8a6a2f')}">${m.face_lum ?? '—'}</b><span>主播纯肤亮度</span></div>
+        <div class="lt-mcell"><b>${m.prod_lum ?? '—'}</b><span>前景产品 ROI 亮度</span></div>
+        <div class="lt-mcell"><b style="color:${diffCol}">${m.prod_face_diff != null ? (m.prod_face_diff >= 0 ? '+' : '') + m.prod_face_diff : '—'}</b><span>人-货亮度差 (货−肤)</span></div>
+        <div class="lt-mcell"><b style="color:${overCol}">${m.prod_overexp_pct != null ? m.prod_overexp_pct + '%' : '—'}</b><span>前景高光区 ≥242</span></div>
+      </div>
+
+      <div class="grid2" style="margin-top:8px">
+        <div class="box">
+          <h4>👤 主播形象、穿着与道具综合点评</h4>
+          <p>${esc(s.host_note)}</p>
+        </div>
+        <div class="box">
+          <h4>⚖️ 半身桌播「人-货打光平衡」实测（${esc(m.light_bal_label)}）</h4>
+          <p>${esc(s.light_balance_note)}</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 第三层：R1–R6 六条有效性规则体检 + 检出元素明细表 -->
+    <div class="panel">
+      <h2>
+        <span>📋 三、6 条有效性规则逐项体检（R1 – R6）</span>
+        <span class="mut">对应标杆参考：${esc(s.benchmark_name)}</span>
+      </h2>
+      <div class="se-rule-grid">${ruleCardsHtml}</div>
+
+      <h3 style="margin-top:12px">检出场景元素位置与抖音 UI 遮挡明细表</h3>
+      <div class="tbl-wrap">
+        <table class="tbl">
+          <thead><tr>
+            <th class="l" style="width:32px">#</th>
+            <th class="l" style="width:60px">分类</th>
+            <th class="l" style="width:86px">画面区域</th>
+            <th class="l">识别元素内容</th>
+            <th style="width:94px">相对坐标</th>
+            <th style="width:110px">UI 遮挡实测</th>
+            <th style="width:62px">判定</th>
+            <th class="l">有效性诊断说明</th>
+          </tr></thead>
+          <tbody>${elemRowsHtml}</tbody>
+        </table>
+      </div>
+
+      <div class="lt-cal-bar">
+        <span><b>🧪 人工复核位</b>（用于团队内部核对元素识别准确率，自动存入本地浏览器）：</span>
+        <div class="lt-cal-btns">${calBtns}</div>
+      </div>
+    </div>
+  `;
+}
+
+// -------------------------------------------------------------------------
+// 知识库独立页：「🧩 B2 · 场景要素与布局（半身桌播）」
+// -------------------------------------------------------------------------
+function sortSeTbl(col) {
+  if (seTblSort === col) seTblDir *= -1;
+  else { seTblSort = col; seTblDir = col === "sid" ? 1 : -1; }
+  renderSceneElementsKBPage("kbSceneElSlot");
+}
+
+function renderSceneElementsKBPage(targetId) {
+  const host = document.getElementById(targetId || "kbSceneElSlot");
+  if (!host || !SE) return;
+
+  // 1) 元素分类知识库卡片
+  const taxList = (SE.taxonomy || []).filter(c => seTaxFilter === "ALL" || c.cat_id === seTaxFilter);
+  const taxHtml = taxList.map(c => `
+    <div class="se-tax-card" style="border-top-color:${c.color}">
+      <div class="kb-hd" style="margin-bottom:6px">
+        <div class="kb-title">
+          <span class="badge" style="background:${c.color}">${esc(c.cat_id)}</span>
+          <span>${esc(c.category)}</span>
+          <span class="tg">${c.items.length} 项识别要素</span>
+        </div>
+      </div>
+      ${c.items.map(it => `
+        <div class="se-tax-row">
+          <div style="margin-bottom:3px"><span class="tg b" style="font-weight:700">${esc(it.code)}</span> <b style="margin-left:4px">${esc(it.name)}</b></div>
+          <div style="color:#4a463c;margin-bottom:4px"><b>识别与观测逻辑：</b>${esc(it.detect)}</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:11.4px">
+            <div style="background:#f2f8ec;border:1px solid #d4e4c7;border-radius:6px;padding:4px 8px;color:#2e4a1b"><b>✅ 实库正例：</b>${esc(it.good)}</div>
+            <div style="background:#fdf2ef;border:1px solid #eed0c7;border-radius:6px;padding:4px 8px;color:#823522"><b>❌ 实库反例：</b>${esc(it.bad)}</div>
+          </div>
+        </div>
+      `).join("")}
+    </div>
+  `).join("");
+
+  // 2) R1–R6 有效性规则详解 + 实景正反例带框对比图
+  const rulesHtml = (SE.rules || []).map(r => {
+    const mkExCard = (ex, kind) => {
+      const s = SE.sessions[ex.sid];
+      if (!s) return "";
+      const svgStr = buildSceneElementSVG(s, {
+        useAlt: false,
+        layer: "all",
+        badge: `${ex.tag} · ${s.sid} ${s.name}`
+      });
+      const mid = registerModalSvg(`${r.id} ${r.short} ｜ ${ex.tag}（${s.sid} ${s.name}）`, svgStr);
+      const wrapId = "seExWrap_" + mid;
+      const cls = kind === "good" ? "good" : "bad";
+      const tgCls = kind === "good" ? "g" : "r";
+      const bizStat = s.orders_pm != null ? `${s.orders_pm.toFixed(1)}单/分 · 空窗${s.gap_rate_pct!=null?Math.round(s.gap_rate_pct)+'%':'—'}` : "";
+      return `
+        <div class="lt-ex-card ${cls}">
+          <div class="lt-ex-hd">
+            <div>
+              <span class="tg ${tgCls}" style="font-weight:700">${esc(ex.tag)}</span>
+              <b style="margin-left:4px">${esc(s.sid)} ${esc(s.name)}</b>
+              <span class="mut" style="margin-left:4px">${esc(bizStat)}</span>
+            </div>
+            <div style="display:flex;gap:5px;align-items:center">
+              <button class="lt-orig-toggle" onclick="toggleCardOrig('${wrapId}', this)">🖼 看原图</button>
+              <button class="playbtn" onclick="switchToSession('${esc(s.sid)}', null, 'scene_el')">🧩 进要素报告 →</button>
+            </div>
+          </div>
+          <div class="lt-ex-svgwrap" id="${wrapId}" onclick="openModalById('${mid}')" title="点击放大高清对比">${svgStr}</div>
+          <div class="lt-ex-ft"><span>${esc(ex.note)}</span></div>
+        </div>
+      `;
+    };
+
+    return `
+      <div class="kb-card" style="border-left-color:${r.color}">
+        <div class="kb-hd">
+          <div class="kb-title">
+            <span class="badge" style="background:${r.color}">${esc(r.id)} · ${esc(r.group)}</span>
+            <span>${esc(r.name)}</span>
+            <span class="tg y">${esc(r.weight)}</span>
+          </div>
+        </div>
+        <div class="kb-std-grid">
+          <div class="kb-std s-good"><b>✅ 怎么样算有效（绿灯通过）</b>${esc(r.std_good)}</div>
+          <div class="kb-std s-mid"><b>◐ 中性 / 待优化边界（黄灯）</b>${esc(r.std_mid)}</div>
+          <div class="kb-std s-bad"><b>❌ 怎么样算无效或硬伤（红灯）</b>${esc(r.std_bad)}</div>
+        </div>
+        <div class="kb-why"><b>底层原理（为什么有效）：</b>${esc(r.why)}</div>
+        <div style="font-size:12.2px;font-weight:700;color:#4e4070;margin-bottom:4px">🎯 全库实景正反例对照（叠加抖音 UI 遮挡红区与元素定位框 · 点击放大）：</div>
+        <div class="lt-ex-gallery">
+          ${mkExCard(r.good_ex, "good")}
+          ${mkExCard(r.bad_ex, "bad")}
+        </div>
+        <div class="kb-fix"><b>🛠 当天可落地改法：</b>${esc(r.fix_tip)}</div>
+      </div>
+    `;
+  }).join("");
+
+  // 3) 跨场实证统计表
+  const V = SE.validity || { meta: {}, features: [] };
+  const statRows = (V.features || []).map(f => {
+    const vCls = f.verdict === "effective" ? "g" : (f.verdict === "clue" ? "y" : "");
+    const gCls = f.pp_gap != null && f.pp_gap < 0.05 ? (f.pr_gap < 0 ? "j ok" : "j no") : "mut";
+    const oCls = f.pp_opm != null && f.pp_opm < 0.05 ? (f.pr_opm > 0 ? "j ok" : "j no") : "mut";
+    return `<tr>
+      <td class="l"><b>${esc(f.name)}</b> <span class="tg">${esc(f.group)}</span></td>
+      <td class="${gCls}">${f.pr_gap!=null?(f.pr_gap>=0?'+':'')+f.pr_gap:'—'} <span class="mut">(p=${f.pp_gap??'—'})</span></td>
+      <td class="${oCls}">${f.pr_opm!=null?(f.pr_opm>=0?'+':'')+f.pr_opm:'—'} <span class="mut">(p=${f.pp_opm??'—'})</span></td>
+      <td><b>${f.zero_gap_mean ?? '—'}</b> vs ${f.high_gap_mean ?? '—'}</td>
+      <td class="l"><span class="tg ${vCls}" style="font-weight:700">${esc(f.verdict_label)}</span></td>
+      <td class="l" style="white-space:normal;font-size:11.4px;color:#4a463c">${esc(f.note)}</td>
+    </tr>`;
+  }).join("");
+
+  // 4) 全库 34 场适配与场景要素总表
+  let rows = Object.values(SE.sessions || {});
+  if (seTblFilter === "adapted") rows = rows.filter(s => s.adapted);
+  else if (seTblFilter === "excluded") rows = rows.filter(s => !s.adapted);
+  else if (seTblFilter === "good") rows = rows.filter(s => s.adapted && s.tier_cls === "g");
+  else if (seTblFilter === "bad") rows = rows.filter(s => s.adapted && s.tier_cls === "r");
+  else if (seTblFilter === "ui_occ") rows = rows.filter(s => s.adapted && s.rules.R4 === "fail");
+  else if (seTblFilter === "top_bad") rows = rows.filter(s => s.adapted && !s.flags.top_hook_ok);
+
+  const getV = (s, col) => {
+    if (col === "sid") return s.sid;
+    if (col === "orders_pm") return s.orders_pm ?? -1;
+    if (col === "gap_rate_pct") return s.gap_rate_pct ?? -1;
+    if (col === "fail_cnt") return s.adapted ? s.fail_cnt : -1;
+    if (col === "pass_cnt") return s.adapted ? s.pass_cnt : -1;
+    if (col === "max_ui_overlap_pct") return s.adapted ? (s.metrics.max_ui_overlap_pct ?? -1) : -1;
+    if (col === "prod_face_diff") return s.adapted && s.metrics.prod_face_diff != null ? Math.abs(s.metrics.prod_face_diff) : -1;
+    return 0;
+  };
+  rows.sort((a, b) => {
+    if (seTblSort === "sid") return seTblDir * a.sid.localeCompare(b.sid);
+    return seTblDir * (getV(a, seTblSort) - getV(b, seTblSort));
+  });
+
+  const tblHtml = rows.map(s => {
+    const m = s.metrics || {};
+    const dots = ["R1","R2","R3","R4","R5","R6"].map(rid => {
+      const st = s.rules[rid] || "na";
+      return `<span class="se-dot ${st}" title="${rid}: ${st}"></span>`;
+    }).join("");
+    const diffStr = (s.adapted && m.prod_face_diff != null) ? ((m.prod_face_diff >= 0 ? "+" : "") + m.prod_face_diff) : "—";
+    const diffCls = (s.adapted && m.prod_face_diff != null && Math.abs(m.prod_face_diff) >= 42) ? "j no" : "";
+    const ipTag = s.boundary_tag === "ip_repurchase" ? `<span class="tg b" style="font-size:9.5px;padding:0 4px;margin-left:3px">IP边界</span>` : "";
+    return `<tr onclick="switchToSession('${esc(s.sid)}', null, 'scene_el')" style="cursor:pointer" title="点击进入该场「🧩 场景要素与布局」报告">
+      <td class="l"><b>${esc(s.sid)} ${esc(s.name)}</b>${ipTag}</td>
+      <td class="l"><span class="tg ${esc(s.tier_cls)}">${esc(s.tier)}</span></td>
+      <td><b>${s.orders_pm!=null?s.orders_pm.toFixed(1):'—'}</b></td>
+      <td class="${s.gap_rate_pct===0?'j ok':(s.gap_rate_pct>=30?'j no':'')}">${s.gap_rate_pct!=null?Math.round(s.gap_rate_pct)+'%':'—'}</td>
+      <td style="text-align:center">${dots} <span class="mut">${s.adapted ? s.pass_cnt+'G/'+s.fail_cnt+'R' : '拦截'}</span></td>
+      <td class="${s.adapted && m.max_ui_overlap_pct>=35?'j no':(s.adapted?'j ok':'mut')}">${s.adapted ? m.max_ui_overlap_pct + '%' : '—'}</td>
+      <td class="${diffCls}">${diffStr}</td>
+      <td>${s.adapted && m.prod_overexp_pct!=null ? m.prod_overexp_pct + '%' : '—'}</td>
+      <td class="l"><button class="playbtn" onclick="event.stopPropagation();switchToSession('${esc(s.sid)}', null, 'scene_el')">🧩 看报告</button></td>
+    </tr>`;
+  }).join("");
+
+  host.innerHTML = `
+    <div class="sub" style="margin-bottom:10px">
+      <span class="badge" style="background:#7b6c9c">${esc(SE.version)}</span>
+      <span class="tg b">${esc(SE.mount_point)}</span>
+      <span class="tg g">规则已同步落库 data/kb_rules.json（单一事实源）</span>
+    </div>
+
+    <div class="se-banner">
+      <b>🎯 ${esc(SE.scope_banner.title)}：</b>${esc(SE.scope_banner.summary)}
+    </div>
+
+    <div class="grid4" style="margin-bottom:13px">
+      ${(SE.kpis || []).map(k => `<div class="kpi-card"><b style="color:${k.color}">${esc(k.val)}</b><span>${esc(k.label)}</span></div>`).join("")}
+    </div>
+
+    <!-- 一、空间位置关系规范：竖屏五区职责图 + 抖音 UI 遮挡热区 -->
+    <div class="panel">
+      <h2>
+        <span>一、空间位置与防遮挡规范（竖屏五区职责 × 抖音原生 UI 禁区）</span>
+        <span class="tg r">核心红线：Y &gt; 72% 严禁放核心销量、换算与检测文字</span>
+      </h2>
+      <div class="se-zone-layout">
+        <div style="display:flex;justify-content:center">${buildSceneZoneDiagramSVG()}</div>
+        <div>
+          ${(SE.screen_zones || []).map(z => `
+            <div class="se-zone-card" style="border-left-color:${z.color}">
+              <h4>
+                <span><span class="badge" style="background:${z.color};margin-right:5px">${esc(z.code)}</span>${esc(z.name)}</span>
+                <span class="tg">${esc(z.range)}</span>
+              </h4>
+              <div style="color:#2e4a1b;margin-bottom:3px"><b>✅ 应该放什么：</b>${esc(z.should)}</div>
+              <div style="color:#823522"><b>❌ 绝对别放什么：</b>${esc(z.avoid)}</div>
+            </div>
+          `).join("")}
+        </div>
+      </div>
+    </div>
+
+    <!-- 二、场景元素识别知识库（6 大类 16 项） -->
+    <div class="panel">
+      <h2>
+        <span>二、场景元素识别知识库（6 大类 16 项 · 面向半身桌播实物展示）</span>
+        <span class="tabs">
+          ${[["ALL","全部 6 类 (16项)"],["E1","E1 主播"],["E2","E2 实物道具"],["E3","E3 贴片手卡"],["E4","E4 背景穿帮"],["E5","E5 人货光色"],["E6","E6 UI遮挡"]].map(([k,l]) =>
+            `<button class="${seTaxFilter===k?'on':''}" onclick="seTaxFilter='${k}';renderSceneElementsKBPage('kbSceneElSlot')">${l}</button>`
+          ).join("")}
+        </span>
+      </h2>
+      ${taxHtml}
+    </div>
+
+    <!-- 三、6 条有效性判断标准详解（R1–R6 + 实景正反例双联对比图） -->
+    <div class="panel">
+      <h2>
+        <span>三、元素有效性判断标准详解（R1 – R6 · 好 / 及格 / 差 + 实景带框正反例对照）</span>
+        <span class="tg y">点击任意实景图放大 · 支持「看原图」与一键直达单场报告</span>
+      </h2>
+      ${rulesHtml}
+    </div>
+
+    <!-- 四、跨场实证统计校验 -->
+    <div class="panel">
+      <h2>
+        <span>四、跨场有效性实证检验（${V.meta.biz_n || 29} 场适配经营样本 · 控制房间规模偏相关）</span>
+        <span class="tg b">控制变量：${esc(V.meta.control_var || 'log1p(在线)')}</span>
+      </h2>
+      <div class="mut" style="margin-bottom:8px">样本：零空窗 ${V.meta.zero_gap_n} 场 vs 高空窗≥25% ${V.meta.high_gap_n} 场。<b>严谨性声明：</b>${esc(V.meta.audit_note)}</div>
+      <div class="tbl-wrap">
+        <table class="tbl">
+          <thead><tr>
+            <th class="l">规则 / 物理指标</th>
+            <th>控规模压空窗 r (p)</th>
+            <th>控规模单/分 r (p)</th>
+            <th>零空窗均 vs 高空窗均</th>
+            <th class="l">实证判定</th>
+            <th class="l">业务解读</th>
+          </tr></thead>
+          <tbody>${statRows}</tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 五、同品类/同品牌黄金好差对照 -->
+    <div class="panel">
+      <h2>五、同品类 / 同品牌场景布局好差对照（对比优先 · 只答“差在哪里”）</h2>
+      ${(SE.comparisons || []).map(c => `
+        <div class="lt-cmp-card">
+          <div class="kb-hd" style="margin-bottom:7px">
+            <div class="kb-title"><span>${esc(c.title)}</span></div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <button class="btn grn" onclick="switchToSession('${esc(c.good_sid)}', null, 'scene_el')">✅ ${esc(c.good_name)} → 要素页</button>
+              <button class="btn red" onclick="switchToSession('${esc(c.bad_sid)}', null, 'scene_el')">❌ ${esc(c.bad_name)} → 要素页</button>
+            </div>
+          </div>
+          <div class="tbl-wrap">
+            <table class="tbl">
+              <thead><tr><th class="l" style="width:160px">对比维度</th><th class="l">标杆场表现（好在哪）</th><th class="l">对照问题场表现（差在哪）</th></tr></thead>
+              <tbody>${c.diffs.map(r => `<tr><td class="l"><b>${esc(r.dim)}</b></td><td class="l" style="white-space:normal;color:#2e4a1b">${esc(r.good)}</td><td class="l" style="white-space:normal;color:#823522">${esc(r.bad)}</td></tr>`).join("")}</tbody>
+            </table>
+          </div>
+        </div>
+      `).join("")}
+    </div>
+
+    <!-- 六、全库 34 场适配筛选与场景要素体检总表 -->
+    <div class="panel">
+      <h2>
+        <span>六、全库 34 场半身桌播适配筛选与要素体检总表（点击任意行直达单场第五栏报告）</span>
+        <span class="tabs">
+          ${[["ALL","全部 34 场"],["adapted","适配 32 场"],["good","标杆绿"],["bad","多项硬伤红"],["ui_occ","底部UI遮挡"],["top_bad","顶部缺钩子"],["excluded","门禁拦截 (2)"]].map(([k,l]) =>
+            `<button class="${seTblFilter===k?'on':''}" onclick="seTblFilter='${k}';renderSceneElementsKBPage('kbSceneElSlot')">${l}</button>`
+          ).join("")}
+        </span>
+      </h2>
+      <div class="tbl-wrap" style="max-height:480px;overflow-y:auto">
+        <table class="tbl">
+          <thead><tr>
+            <th class="l sort" onclick="sortSeTbl('sid')">场次</th>
+            <th class="l">专项分级 / 适配状态</th>
+            <th class="sort" onclick="sortSeTbl('orders_pm')">单/分</th>
+            <th class="sort" onclick="sortSeTbl('gap_rate_pct')">空窗率</th>
+            <th class="sort" style="text-align:center" onclick="sortSeTbl('fail_cnt')">R1–R6 体检灯</th>
+            <th class="sort" onclick="sortSeTbl('max_ui_overlap_pct')">核心UI遮挡</th>
+            <th class="sort" onclick="sortSeTbl('prod_face_diff')">人货亮度差</th>
+            <th>前景高亮≥242</th>
+            <th class="l">直达</th>
+          </tr></thead>
+          <tbody>${tblHtml}</tbody>
+        </table>
+      </div>
+    </div>
+  `;
 }
 
 renderSidebarList();

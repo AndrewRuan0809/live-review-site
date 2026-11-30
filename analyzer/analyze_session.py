@@ -10,6 +10,7 @@
   4. 视觉与声学：OpenCV + NumPy 逐秒提取人脸/微笑/动量/声音能量/高亢/语速/6关键帧
   5. 话术与诊断：12 核心锚点 + 空窗/高峰归因 + 宏观状态 + 可选 DeepSeek API 深度增强
   6. 打光 v2.1：多帧 YCbCr 纯肤测光 + 生成 F1 掩码与纯净裁切图，自动合入网站数据
+  7. 场景要素与布局（B2 本地规则）：半身桌播实物展示形态门禁 + 抖音 UI 遮挡检测 + 人-货打光平衡 + R1-R6 规则合入
 """
 
 import argparse
@@ -1134,6 +1135,459 @@ def compute_lighting_v21(sid: str, meta: dict, keyframes: list):
 
 
 # ==============================================================================
+# 6B. 场景要素与布局本地规则引擎（B2 · 保健品/功能食品半身桌播+实物展示）
+# ==============================================================================
+DEFAULT_UI_ZONES = [
+    {"id": "top_sys", "name": "顶部系统栏与主播头像区", "box": [0, 0, 100, 11.5]},
+    {"id": "comment", "name": "左下公屏滚动弹幕区", "box": [0, 72.5, 65.5, 20.0]},
+    {"id": "card_right", "name": "右下商品弹窗卡片区", "box": [66.5, 70.0, 32.5, 22.5]},
+    {"id": "card_bar", "name": "底部横条讲解卡区", "box": [2.0, 81.5, 96.0, 10.5]},
+    {"id": "bottom_nav", "name": "底部评论输入框与图标栏", "box": [0, 92.5, 100, 7.5]},
+]
+
+SE_TOP_HARD_RE = re.compile(
+    r"(\d+\s*(?:mg|g|克|粒|条|瓶|盒|罐|袋|亿|%|元|块|折|天|月|年|合\d+))|"
+    r"(?:满\s*\d+\s*[-－减]\s*\d+|¥\s*\d+|低至|立减|直降|拍\d|到手|买\d送|加量|高纯|高含量|吸收|0糖|无糖|专利|检测|认证|IFOS|FDA|TGA|TOP1|NO\.?1|销冠|第一|VS)"
+)
+SE_TOP_FLUFF_RE = re.compile(r"双11|双十一|返场|狂欢|盛典|好物|好营养|自带光|好状态|专场|官方|旗舰|全球购")
+SE_SIDE_INFO_RE = re.compile(r"适用人群|推荐人群|吃法|用法|用量|成分|每份含|每日|一天|满\d+赠|送运费险|七天无理由|售后|保质期|新鲜日期|溯源|IFOS|拍1|拍2")
+SE_HANDCARD_RE = re.compile(r"检测|报告|专利|对比|同款|亿条|亿粒|万\+|TOP1|NO\.?1|TGA|FDA|SGS|缺乏|相当于|顶\d|到手仅")
+SE_BOT_CORE_RE = re.compile(r"NO\.?1|TOP1|累计|爆卖|销量|亿条|亿粒|万\+|检测|安全|认证|专利|NSF|FDA|USP|假一赔十|正品保证|500强|未检出|相当于|顶\d|牛奶|阿胶|鸡蛋|补贴|立减|纯度|溶解")
+SE_SYS_CHAT_RE = re.compile(r"来了|下单|关注了|分享了|说点什么|领券抢购|去抢购|领补贴|讲解中|已售|运费险.*退货|^\d+\s*[a-zA-Z\u4e00-\u9fa5]*\*{2,}")
+
+
+def _load_rgb_array(fp: Path):
+    """兼容 OpenCV 与 PIL 读取 RGB 图像数组，保证无 cv2 环境下也可运行。"""
+    if cv2 is not None:
+        bgr = cv2.imread(str(fp))
+        if bgr is not None:
+            return bgr[:, :, ::-1].copy()
+    try:
+        from PIL import Image
+        return np.asarray(Image.open(fp).convert("RGB"))
+    except Exception:
+        return None
+
+
+def _calc_ui_occlusion(elem_box: list, ui_zones: list, card_style: str = "right"):
+    """按 100x100 网格精确计算元素框与抖音原生 UI 热区的重叠占比(%)及命中区域名。"""
+    active = {"top_sys", "comment", "bottom_nav", "card_bar" if card_style == "bar" else "card_right"}
+    x, y, w, h = elem_box
+    x0, y0 = max(0, int(round(x))), max(0, int(round(y)))
+    x1, y1 = min(100, int(round(x + w))), min(100, int(round(y + h)))
+    if x1 <= x0 or y1 <= y0:
+        return 0.0, []
+    mask = np.zeros((100, 100), dtype=bool)
+    hits = []
+    for z in ui_zones:
+        if z["id"] not in active:
+            continue
+        zx, zy, zw, zh = z["box"]
+        ix1, iy1 = max(x, zx), max(y, zy)
+        ix2, iy2 = min(x + w, zx + zw), min(y + h, zy + zh)
+        if ix2 > ix1 and iy2 > iy1:
+            r = (ix2 - ix1) * (iy2 - iy1) / max(1e-6, w * h) * 100.0
+            if r >= 5.0:
+                hits.append(z["name"])
+                mask[max(0, int(round(zy))):min(100, int(round(zy + zh))),
+                     max(0, int(round(zx))):min(100, int(round(zx + zw)))] = True
+    occ = float(mask[y0:y1, x0:x1].sum()) / max(1, (x1 - x0) * (y1 - y0)) * 100.0
+    return round(occ, 1), hits
+
+
+def _run_frame_ocr_boxes(fp: Path, ocr_engine=None):
+    """对单张关键帧运行本地 RapidOCR，返回归一化百分比坐标文字框列表 [{txt, box:[x,y,w,h], yc}]。"""
+    rgb = _load_rgb_array(fp)
+    if rgb is None:
+        return [], None
+    H, W = rgb.shape[:2]
+    if ocr_engine is None:
+        try:
+            from rapidocr_onnxruntime import RapidOCR
+            ocr_engine = RapidOCR()
+        except Exception:
+            return [], (H, W)
+    try:
+        res, _ = ocr_engine(rgb[:, :, ::-1])
+    except Exception:
+        return [], (H, W)
+    out = []
+    for item in (res or []):
+        try:
+            pts, txt = item[0], str(item[1]).strip()
+            if not txt:
+                continue
+            xs = [p[0] for p in pts]
+            ys = [p[1] for p in pts]
+            bx = max(0.0, min(xs) / W * 100.0)
+            by = max(0.0, min(ys) / H * 100.0)
+            bw = max(1.0, (max(xs) - min(xs)) / W * 100.0)
+            bh = max(1.0, (max(ys) - min(ys)) / H * 100.0)
+            out.append(dict(txt=txt, box=[round(bx, 1), round(by, 1), round(bw, 1), round(bh, 1)], yc=round(by + bh / 2.0, 1)))
+        except Exception:
+            continue
+    return out, (H, W)
+
+
+def compute_scene_elements_local(sid: str, meta: dict, keyframes: list, lt_item: dict = None, kb: dict = None, ocr_engine=None) -> dict:
+    """
+    100% 离线本地规则引擎：针对保健品/功能食品「半身桌播+实物展示」场景，
+    严格读取 data/kb_rules.json 的 scene_elements_rules 阈值与 UI 热区，
+    结合多帧前景 ROI 物理测光 + RapidOCR 五区文字定位 + 几何遮挡核算，输出与 scene_elements_kb.js 完全一致的单场结构。
+    """
+    kb = kb or load_kb_rules()
+    se_cfg = kb.get("scene_elements_rules") or {}
+    ui_zones = se_cfg.get("ui_zones") or DEFAULT_UI_ZONES
+    th = se_cfg.get("thresholds") or {}
+    occ_fail_th = float(th.get("ui_overlap_fail_pct", 35.0))
+    occ_warn_th = float(th.get("ui_overlap_warn_pct", 15.0))
+    over_fail_th = float(th.get("prod_overexp_fail_pct", 18.0))
+    over_warn_th = float(th.get("prod_overexp_warn_pct", 8.0))
+    diff_fail_th = float(th.get("prod_face_diff_fail", 42.0))
+    diff_warn_th = float(th.get("prod_face_diff_warn", 25.0))
+
+    kf_rel = [k["file"] for k in (keyframes or []) if (SITE_ROOT / k["file"]).exists()]
+    good_rel = [f for f in kf_rel if "noface" not in f and "occluded" not in f]
+    use_rel = good_rel[:4] if good_rel else kf_rel[:4]
+    if not use_rel:
+        return None
+
+    disp_img = use_rel[0]
+    alt_img = use_rel[2] if len(use_rel) > 2 else (use_rel[1] if len(use_rel) > 1 else disp_img)
+
+    # 1) 多帧物理测算：前景桌台产品区 ROI [12, 52, 76, 20] 亮度/过曝 + 形态门禁特征（中景肤色面积 + 前景桌台纹理复杂度）
+    prod_roi = [12, 52, 76, 20]
+    prod_lums, prod_overs, fg_edges, mid_skin_ratios = [], [], [], []
+    for rel in use_rel[:3]:
+        rgb = _load_rgb_array(SITE_ROOT / rel)
+        if rgb is None:
+            continue
+        H, W = rgb.shape[:2]
+        # 前景桌台区 [12..88%, 52..72%]
+        fg = rgb[int(H * 0.52):int(H * 0.72), int(W * 0.12):int(W * 0.88)].astype(np.float32)
+        r, g, b = fg[:, :, 0], fg[:, :, 1], fg[:, :, 2]
+        lum = 0.299 * r + 0.587 * g + 0.114 * b
+        cmax = np.maximum(np.maximum(r, g), b)
+        cmin = np.minimum(np.minimum(r, g), b)
+        sat = np.where(cmax > 1e-3, (cmax - cmin) / np.maximum(cmax, 1.0) * 255.0, 0.0)
+        prod_lums.append(float(np.median(lum)))
+        prod_overs.append(float(((lum >= 242.0) & (sat <= 32.0)).mean() * 100.0))
+        gx = np.abs(np.diff(lum, axis=1)).mean()
+        gy = np.abs(np.diff(lum, axis=0)).mean()
+        fg_edges.append(float(gx + gy))
+
+        # 中景主体肤色占比（Y:20..70%, X:15..85%），识别超大头怼脸/居家露肤非桌播形态
+        mid = rgb[int(H * 0.20):int(H * 0.70), int(W * 0.15):int(W * 0.85)].astype(np.float32)
+        mr, mg, mb = mid[:, :, 0], mid[:, :, 1], mid[:, :, 2]
+        y_ch = 0.299 * mr + 0.587 * mg + 0.114 * mb
+        cr_ch = (mr - y_ch) * 0.713 + 128.0
+        cb_ch = (mb - y_ch) * 0.564 + 128.0
+        skin_m = (cr_ch >= 133) & (cr_ch <= 173) & (cb_ch >= 77) & (cb_ch <= 127) & (y_ch >= 50)
+        mid_skin_ratios.append(float(skin_m.mean()))
+
+    prod_lum = round(float(np.median(prod_lums)), 1) if prod_lums else None
+    prod_overexp = round(float(np.median(prod_overs)), 1) if prod_overs else None
+    fg_edge = float(np.median(fg_edges)) if fg_edges else 12.0
+    mid_skin = float(np.median(mid_skin_ratios)) if mid_skin_ratios else 0.15
+
+    # 2) 本地 RapidOCR 屏幕五区要素扫描（主代表帧 + 对照帧）
+    ocr_boxes, _ = _run_frame_ocr_boxes(SITE_ROOT / disp_img, ocr_engine=ocr_engine)
+    alt_boxes, _ = (_run_frame_ocr_boxes(SITE_ROOT / alt_img, ocr_engine=ocr_engine) if alt_img != disp_img else ([], None))
+    ocr_avail = len(ocr_boxes) > 0 or len(alt_boxes) > 0
+
+    z1_boxes = [b for b in ocr_boxes if 10.5 <= b["yc"] <= 26.5]
+    z2_boxes = [b for b in ocr_boxes if 26.5 < b["yc"] <= 56.0 and (b["box"][0] < 24.0 or (b["box"][0] + b["box"][2]) > 76.0)]
+    z3_all = [b for b in (ocr_boxes + alt_boxes) if 26.0 <= b["yc"] <= 62.0 and 20.0 <= b["box"][0] <= 72.0]
+    z5_boxes = [b for b in ocr_boxes if 71.5 <= b["yc"] <= 93.0]
+
+    # 检测底部卡片样式（横条 vs 右下小卡）
+    has_bar_card = any(b["box"][0] > 60 and b["yc"] >= 82 and ("领券抢购" in b["txt"] or "去抢购" in b["txt"]) for b in z5_boxes)
+    card_style = "bar" if has_bar_card else "right"
+
+    # 3) 前置形态门禁：若中景肤色过大 (>0.40) 且前景桌面纹理极低 (<8.5) 且顶部/侧边几乎零常驻贴片 -> 判为非半身桌播
+    top_side_cnt = len(z1_boxes) + len(z2_boxes)
+    if mid_skin >= 0.38 and fg_edge < 8.8 and top_side_cnt <= 2:
+        exclude_reason = (
+            f"【本地形态门禁拦截 · 疑似非半身桌播实物展示】检测到中景皮肤占比偏高({mid_skin*100:.0f}%)、"
+            f"前景桌台区纹理密度低({fg_edge:.1f})且顶部/侧边常规信息贴片稀少({top_side_cnt}块)，"
+            "疑似居家无桌站播或超近景达人怼脸播，按边界原则暂不硬套品牌半身桌播评分。"
+        )
+        return {
+            "sid": sid, "name": meta.get("name", ""), "product": meta.get("product", ""),
+            "crowd": meta.get("crowd", ""), "tier_label": meta.get("tier_label", ""),
+            "median_online": meta.get("median_online"), "orders_pm": meta.get("orders_pm"),
+            "gap_rate_pct": meta.get("gap_rate_pct"),
+            "adapted": False, "boundary_tag": "excluded_auto", "exclude_reason": exclude_reason,
+            "quick_obs": "由本地规则自动拦截；若该场确属半身桌播实物展示，可在复盘确认后切换为常规模式。",
+            "display_img": disp_img, "alt_img": alt_img, "card_style": card_style, "prod_roi": None,
+            "tier": "形态不符（本地门禁拦截）", "tier_cls": "b", "summary_one": exclude_reason,
+            "benchmark_sid": "28", "benchmark_name": "OXYENERGY 氧气能量（T3六维全绿总标杆）",
+            "rules": {f"R{i}": "na" for i in range(1, 7)}, "pass_cnt": 0, "mid_cnt": 0, "fail_cnt": 0,
+            "flags": dict(has_handcard=False, has_ref_prop=False, top_hook_ok=False, junk_present=False, ui_occluded=False),
+            "metrics": dict(face_lum=(lt_item or {}).get("pixel_metrics", {}).get("face_lum"),
+                            bg_lum=(lt_item or {}).get("pixel_metrics", {}).get("bg_lum"),
+                            bg_sat=(lt_item or {}).get("pixel_metrics", {}).get("bg_sat"),
+                            prod_lum=None, prod_overexp_pct=None, prod_face_diff=None,
+                            max_ui_overlap_pct=0.0, occ_fail_cnt=0,
+                            light_bal_status="na", light_bal_label="非桌播不适用"),
+            "host_note": "本地形态门禁识别为非标准半身桌播实物展示。",
+            "light_balance_note": "非桌面实物展示构图，不测前景产品光比。",
+            "elements": [dict(cat="E1-3", zone="形态拦截", label="疑似无桌/超近景构图（本地门禁触发）",
+                              box=[15, 20, 70, 52], status="warn", check_ui=False, occluded_pct=0.0, hit_ui_zones=[],
+                              note=exclude_reason)],
+            "top3_actions": [
+                "本场已触发本地前置形态门禁（非半身桌播实物展示），不硬套品牌桌播评分体系。",
+                "若属强个人 IP 达人实证播法，重点关注话术 12 锚点与情绪稳态即可。",
+                "如后续切换为常规桌面实物讲品，重新入库将自动启用 R1–R6 完整规则检查。"
+            ],
+            "source_mode": "local_rule_engine",
+        }
+
+    # 4) 常规适配场次：逐条按本地规则判定 R1 ~ R6 + 构建可视化要素框
+    pm = (lt_item or {}).get("pixel_metrics") or {}
+    face_lum = pm.get("face_lum")
+    bg_lum = pm.get("bg_lum")
+    bg_sat = pm.get("bg_sat")
+    clean_area_pct = (lt_item or {}).get("clean_area_pct", 32.0)
+    prod_face_diff = round(prod_lum - face_lum, 1) if (prod_lum is not None and face_lum is not None) else None
+
+    elements = []
+    actions = []
+
+    # --- R1: 顶部黄金区信息有效率 ---
+    top_txt = " ".join(b["txt"] for b in z1_boxes)
+    top_has_hard = bool(SE_TOP_HARD_RE.search(top_txt))
+    top_only_fluff = bool(SE_TOP_FLUFF_RE.search(top_txt)) and not top_has_hard
+    if ocr_avail:
+        if top_has_hard:
+            r1 = "pass"
+            elements.append(dict(cat="E3-1", zone="顶部区", label=f"顶部硬利益/参数：{top_txt[:22]}",
+                                 box=[4, 11, 92, 15], status="good", check_ui=False, occluded_pct=0.0, hit_ui_zones=[],
+                                 note=f"本地 OCR 识别到有效硬信息（{top_txt[:36]}），首屏钩子明确。"))
+        elif top_only_fluff or not z1_boxes:
+            r1 = "fail"
+            lbl = f"顶部空口号/活动词：{top_txt[:20]}" if top_txt else "顶部黄金区缺少利益点贴片"
+            elements.append(dict(cat="E3-1", zone="顶部区", label=lbl,
+                                 box=[4, 11, 92, 15], status="bad", check_ui=False, occluded_pct=0.0, hit_ui_zones=[],
+                                 note="顶部 Y:11–26% 未检出直接价格/规格/人群分流硬钩子，浪费新客前 3 秒黄金注意力。"))
+            actions.append("替换顶部空口号或纯活动标题，直接写「核心硬参数/含量 + 单日到手价 + 适用人群分流」强钩子。")
+        else:
+            r1 = "mid"
+            elements.append(dict(cat="E3-1", zone="顶部区", label=f"顶部常规标题：{top_txt[:22]}",
+                                 box=[4, 11, 92, 15], status="warn", check_ui=False, occluded_pct=0.0, hit_ui_zones=[],
+                                 note=f"已识别顶部文案（{top_txt[:34]}），建议进一步突出量化参数或直接立减金额。"))
+    else:
+        r1 = "mid"
+        elements.append(dict(cat="E3-1", zone="顶部区", label="顶部黄金钩子区（离线未启用OCR）",
+                             box=[4, 11, 92, 15], status="warn", check_ui=False, occluded_pct=0.0, hit_ui_zones=[],
+                             note="当前环境未安装 RapidOCR，请人工核验顶部是否写了硬利益点而非品牌空口号。"))
+
+    # --- 侧边信息卡 E3-2 ---
+    side_txt = " ".join(b["txt"] for b in z2_boxes)
+    has_side_card = bool(SE_SIDE_INFO_RE.search(side_txt))
+    if has_side_card:
+        sb = z2_boxes[0]["box"]
+        sbox = [2 if sb[0] < 50 else 74, 30, 24, 24]
+        occ_s, hits_s = _calc_ui_occlusion(sbox, ui_zones, card_style)
+        elements.append(dict(cat="E3-2", zone="侧边安全区", label=f"侧边人群/吃法常驻卡：{side_txt[:18]}",
+                             box=sbox, status="good", check_ui=True, occluded_pct=occ_s, hit_ui_zones=hits_s,
+                             note=f"在侧边安全区检出人群/吃法/成分信息（{side_txt[:32]}），避开底部遮挡。"))
+
+    # --- R5: 卖点具象化（手卡/大牌子检测 + 桌台实物纹理） ---
+    hc_hits = [b for b in z3_all if SE_HANDCARD_RE.search(b["txt"])]
+    has_handcard = len(hc_hits) > 0
+    if not ocr_avail:
+        r5 = "mid"
+    elif has_handcard:
+        r5 = "pass"
+        hb = hc_hits[0]["box"]
+        hbox = [max(10, hb[0] - 4), max(26, hb[1] - 4), min(46, max(28, hb[2] + 12)), min(26, max(16, hb[3] + 12))]
+        occ_h, hits_h = _calc_ui_occlusion(hbox, ui_zones, card_style)
+        elements.append(dict(cat="E3-3", zone="中景手卡", label=f"检出硬证据/对比手卡：{hc_hits[0]['txt'][:16]}",
+                             box=hbox, status="good", check_ui=True, occluded_pct=occ_h, hit_ui_zones=hits_h,
+                             note="本地 OCR 在中景手卡区捕获量化/检测/比价文字，卖点视觉具象化达标。"))
+    elif has_side_card and fg_edge >= 13.0:
+        r5 = "mid"
+        actions.append("补齐 1–2 块 A3 大字对比手卡（如量化换算「顶几个鸡蛋/几瓶牛奶」或检测报告），避免只靠静态贴片与口播。")
+    else:
+        r5 = "fail"
+        actions.append("当前画面未检出大字对比/检测手卡，建议开播配齐量化换算卡与桌面参照物（摇摇杯/赠品杯/实物）。")
+
+    # --- 前景桌台实物区 E2-1 & 人-货打光平衡 ---
+    if prod_face_diff is not None and abs(prod_face_diff) >= diff_fail_th:
+        lb_status, lb_label = "bad", f"人-货明暗割裂（差值 {prod_face_diff:+.1f}）"
+    elif (prod_face_diff is not None and abs(prod_face_diff) >= diff_warn_th) or (prod_overexp is not None and prod_overexp >= over_warn_th):
+        lb_status, lb_label = "mid", "轻度明暗差 / 亮包装反光留意"
+    else:
+        lb_status, lb_label = "good", "人-货打光均衡"
+
+    fg_occ, fg_hits = _calc_ui_occlusion(prod_roi, ui_zones, card_style)
+    fg_st = "warn" if lb_status == "bad" else "good"
+    elements.append(dict(
+        cat="E2-1", zone="前景桌台",
+        label=f"前景桌面实物区（亮 {prod_lum} · 高光 {prod_overexp}%）",
+        box=prod_roi, status=fg_st, check_ui=True, occluded_pct=fg_occ, hit_ui_zones=fg_hits,
+        note=f"人-货亮度差 {prod_face_diff:+.1f}（货亮 {prod_lum} vs 肤亮 {face_lum}），" +
+             ("存在较明显人-货曝光差，建议微调面光仰角或倾斜反光包装。" if lb_status == "bad" else "前景产品陈列与主体受光基本协调。")
+             if prod_face_diff is not None else "前景桌面实物区域定位完成。"
+    ))
+
+    # --- R4: 底部平台 UI 遮挡检测（核心硬约束） ---
+    bot_core_hits = [b for b in z5_boxes if SE_BOT_CORE_RE.search(b["txt"]) and not SE_SYS_CHAT_RE.search(b["txt"])]
+    max_occ, occ_fail_cnt = 0.0, 0
+    if bot_core_hits:
+        xs0 = min(b["box"][0] for b in bot_core_hits)
+        ys0 = min(b["box"][1] for b in bot_core_hits)
+        xs1 = max(b["box"][0] + b["box"][2] for b in bot_core_hits)
+        ys1 = max(b["box"][1] + b["box"][3] for b in bot_core_hits)
+        bbox = [round(max(2.0, xs0 - 2), 1), round(max(72.0, ys0 - 1), 1),
+                round(min(96.0, max(28.0, xs1 - xs0 + 4)), 1), round(min(21.0, max(10.0, ys1 - ys0 + 3)), 1)]
+        occ_b, hits_b = _calc_ui_occlusion(bbox, ui_zones, card_style)
+        max_occ = occ_b
+        if occ_b >= occ_fail_th:
+            occ_fail_cnt = 1
+        bot_sample = " / ".join(dict.fromkeys(b["txt"][:12] for b in bot_core_hits[:3]))
+        elements.append(dict(
+            cat="E3-4", zone="底部禁区", label=f"底部核心背书落入 UI 死区：{bot_sample[:24]}",
+            box=bbox, status="bad" if occ_b >= occ_fail_th else "warn",
+            check_ui=True, occluded_pct=occ_b, hit_ui_zones=hits_b,
+            note=f"在 Y>72% 区域检出核心背书文案（{bot_sample}），与抖音原生 UI 重叠 {occ_b}%！"
+        ))
+        r4 = "fail" if occ_b >= occ_fail_th else "mid"
+        actions.insert(0, f"立刻将底部 Y>72% 被公屏/弹窗遮挡的核心背书（「{bot_sample[:22]}」，遮挡 {occ_b}%）上移至安全区或做成手卡！")
+    else:
+        r4 = "mid" if (prod_overexp is not None and prod_overexp >= over_fail_th) else "pass"
+
+    # --- R2 / R3 / R6: 基于光学+版式密度本地规则 ---
+    if (bg_sat is not None and bg_sat >= 42.0) or clean_area_pct < 18.0 or len(ocr_boxes) >= 42:
+        r3 = "fail"
+        ocr_bit = f"、全屏文字块 {len(ocr_boxes)} 处" if ocr_avail else ""
+        actions.append(f"给画面贴片瘦身并撤除高饱和背景（背饱 {bg_sat}、纯净区 {clean_area_pct}%{ocr_bit}），控在顶条+左卡+实物 3 块以内。")
+    elif (bg_sat is not None and bg_sat > 26.0) or len(ocr_boxes) >= 30:
+        r3 = "mid"
+    else:
+        r3 = "pass"
+
+    if bg_lum is not None and bg_lum < 120.0:
+        r2 = "fail"
+        actions.append(f"背景偏暗/易混入杂乱展馆干扰（背亮 {bg_lum} < 120），换用浅米白/浅灰白干净背景板并做边缘清桌检查。")
+    elif (bg_sat is not None and bg_sat >= 42.0) or (bg_lum is not None and bg_lum < 155.0):
+        r2 = "mid"
+    else:
+        r2 = "pass"
+
+    if r2 == "pass" and r3 == "pass" and (face_lum is None or face_lum >= 165.0):
+        r6 = "pass"
+    elif r2 == "fail" or r3 == "fail":
+        r6 = "fail"
+    else:
+        r6 = "mid"
+
+    rules = dict(R1=r1, R2=r2, R3=r3, R4=r4, R5=r5, R6=r6)
+    pass_cnt = sum(1 for v in rules.values() if v == "pass")
+    mid_cnt = sum(1 for v in rules.values() if v == "mid")
+    fail_cnt = sum(1 for v in rules.values() if v == "fail")
+
+    rule_short = {"R1": "信息有效率", "R2": "主题关联/背景净度", "R3": "视觉密度适度",
+                  "R4": "UI零遮挡与可见性", "R5": "卖点具象化", "R6": "人群档次匹配"}
+    fail_names = [rule_short[k] for k, v in rules.items() if v == "fail"]
+    if fail_cnt == 0 and pass_cnt >= 5:
+        tier, tier_cls = "半身桌播标杆档", "g"
+        summary_one = f"本地规则体检 {pass_cnt} 绿 / 0 红，顶部信息、安全区避让与前景陈列均达标，可直接作为同体量标杆。"
+    elif fail_cnt <= 1 and pass_cnt >= 3:
+        tier, tier_cls = "局部硬伤可快修", "y"
+        summary_one = f"本地规则体检 {pass_cnt}绿/{mid_cnt}黄/{fail_cnt}红，优先修复【{'、'.join(fail_names) if fail_names else '细节微调'}】即可快速提档。"
+    else:
+        tier, tier_cls = "多项硬伤优先改造", "r"
+        summary_one = f"本地规则检出 {fail_cnt} 项硬伤【{'、'.join(fail_names)}】，优先调整顶底贴片与背景洁净度（0 硬件成本当天生效）。"
+
+    med_on = meta.get("median_online")
+    if med_on is not None and med_on >= 1000:
+        bm_sid, bm_name = "31", "刘媛媛·1121钙尔奇（T4白棚标杆，配28底部避让）"
+    elif med_on is not None and med_on >= 300:
+        bm_sid, bm_name = "28", "OXYENERGY 氧气能量（T3六维全绿总标杆）"
+    elif med_on is not None and med_on >= 100:
+        bm_sid, bm_name = "23", "诺特兰德·1114主播2（T2手卡标杆，配28顶/底版式）"
+    else:
+        bm_sid, bm_name = "27", "CPTKING 赛霸·1115（T1硬参数零空窗标杆）"
+
+    if not ocr_avail:
+        actions.append("当前环境未启用 RapidOCR，顶部钩子、手卡与底部文字遮挡已暂标黄灯；安装 requirements.txt 后可全自动检出。")
+    while len(actions) < 3:
+        if len(actions) == 0:
+            actions.append("核心场景布局与 UI 防遮挡已达标，保持浅净背景、安全区贴片与清晰桌摆节奏即可。")
+        elif len(actions) == 1:
+            actions.append("开播前 1 分钟固定做「边缘穿帮清桌检查」（移走纸巾/私物/空架）并核对主播穿搭与品类一致性。")
+        else:
+            actions.append("对比同体量标杆（如 28 氧气能量 / 27 赛霸），持续强化手举对比手卡与桌面参照物配合。")
+
+    host_note = (
+        f"本地规则自动巡检（OCR 识别文字框 {len(ocr_boxes)} 处、手卡={'检出' if has_handcard else '未检出'}）；"
+        "主播穿搭细节与穿帮杂物建议结合下方人工复核位做 10 秒终审。"
+    ) if ocr_avail else (
+        "本地物理像素规则已完成形态门禁、背景净度与人-货光比巡检（当前环境未启用 RapidOCR，文字类要素建议安装 requirements.txt 后自动识别或人工复核）。"
+    )
+
+    return {
+        "sid": sid, "name": meta.get("name", ""), "product": meta.get("product", ""),
+        "crowd": meta.get("crowd", ""), "tier_label": meta.get("tier_label", ""),
+        "median_online": med_on, "orders_pm": meta.get("orders_pm"), "gap_rate_pct": meta.get("gap_rate_pct"),
+        "adapted": True,
+        "boundary_tag": "ip_repurchase" if "东方甄选" in str(meta.get("name", "")) else "normal",
+        "exclude_reason": "", "quick_obs": "",
+        "display_img": disp_img, "alt_img": alt_img, "card_style": card_style, "prod_roi": prod_roi,
+        "tier": tier, "tier_cls": tier_cls, "summary_one": summary_one,
+        "benchmark_sid": bm_sid, "benchmark_name": bm_name,
+        "rules": rules, "pass_cnt": pass_cnt, "mid_cnt": mid_cnt, "fail_cnt": fail_cnt,
+        "flags": dict(
+            has_handcard=has_handcard, has_ref_prop=bool(fg_edge >= 15.0),
+            top_hook_ok=bool(r1 == "pass"), junk_present=bool(r2 == "fail"),
+            ui_occluded=bool(max_occ >= occ_fail_th),
+        ),
+        "metrics": dict(
+            face_lum=face_lum, bg_lum=bg_lum, bg_sat=bg_sat,
+            prod_lum=prod_lum, prod_overexp_pct=prod_overexp, prod_face_diff=prod_face_diff,
+            max_ui_overlap_pct=max_occ, occ_fail_cnt=occ_fail_cnt,
+            light_bal_status=lb_status, light_bal_label=lb_label,
+        ),
+        "host_note": host_note,
+        "light_balance_note": f"多帧实测前景产品亮 {prod_lum} vs 纯肤亮 {face_lum}（差值 {prod_face_diff:+.1f}），前景高亮≥242 占 {prod_overexp}%；背景亮 {bg_lum} / 饱和 {bg_sat}。" if prod_face_diff is not None else "已完成前景 ROI 基础测光。",
+        "elements": elements,
+        "top3_actions": actions[:3],
+        "source_mode": "local_rule_engine",
+    }
+
+
+def merge_scene_elements_kb(sid: str, se_item: dict):
+    """将单场场景要素本地规则分析结果合入 data/scene_elements_kb.js，并自动刷新顶部 4 项 KPI。"""
+    se_path = SITE_ROOT / "data" / "scene_elements_kb.js"
+    if not se_path.exists() or not se_item:
+        return
+    se_kb = load_js_var(se_path)
+    se_kb.setdefault("sessions", {})[sid] = se_item
+    all_s = list(se_kb["sessions"].values())
+    ad_s = [s for s in all_s if s.get("adapted")]
+    n_tot, n_ad, n_ex = len(all_s), len(ad_s), len(all_s) - len(ad_s)
+    n_ip = sum(1 for s in ad_s if s.get("boundary_tag") == "ip_repurchase")
+    n_ui = sum(1 for s in ad_s if (s.get("rules") or {}).get("R4") == "fail")
+    n_top = sum(1 for s in ad_s if not (s.get("flags") or {}).get("top_hook_ok"))
+    n_g = sum(1 for s in ad_s if s.get("tier_cls") == "g")
+    n_y = sum(1 for s in ad_s if s.get("tier_cls") == "y")
+    n_r = sum(1 for s in ad_s if s.get("tier_cls") == "r")
+    se_kb["updated_at"] = datetime.date.today().isoformat()
+    se_kb["kpis"] = [
+        {"val": f"{n_ad} / {n_tot} 场", "label": f"适配半身桌播实物展示（拦截 {n_ex} 场非桌播形态）", "color": "#2e8b7a"},
+        {"val": f"{n_ui} / {n_ad} 场", "label": "存在底部核心背书/卖点被抖音公屏或弹窗遮挡 (R4硬伤)", "color": "#b5624a"},
+        {"val": f"{n_top} / {n_ad} 场", "label": "顶部黄金区放纯品牌名/活动词/空洞口号 (R1待改)", "color": "#a8792a"},
+        {"val": f"{n_g}绿 · {n_y}黄 · {n_r}红", "label": f"{n_ad}场专项分级（含 {n_ip} 场东方甄选复购IP单列边界）", "color": "#4c6b8a"},
+    ]
+    se_path.write_text(
+        "window.__SCENE_EL_KB = " + json.dumps(se_kb, ensure_ascii=False, separators=(",", ":")) + ";\n",
+        encoding="utf-8",
+    )
+
+
+# ==============================================================================
 # 7. 跨平台压缩网页秒开版 MP4（540p + yuv420p + faststart）
 # ==============================================================================
 def compress_web_video(video_path: Path, ffmpeg: str) -> Path:
@@ -1499,8 +1953,14 @@ def analyze_one_video(video_path: Path, name: str, product: str, price: str, cro
         lt["sessions_31"][sid] = lt_item
         if lt.get("kpis"):
             lt["kpis"][0]["val"] = f"{ov['total_sessions']} 场 · 多帧"
-            lt["kpis"][3]["label"] = f"{ov['total_sessions']} 场单页统一拆为「话术 / 情绪 / 场景」"
+            lt["kpis"][3]["label"] = f"{ov['total_sessions']} 场单页统一拆为「话术 / 情绪 / 场景 / 要素」"
         lt_path.write_text("window.__LIGHTING_KB = " + json.dumps(lt, ensure_ascii=False, indent=2) + ";\n", encoding="utf-8")
+
+    # 场景要素与布局（B2 本地规则引擎，半身桌播实物展示专项）并合入 scene_elements_kb.js
+    se_item = compute_scene_elements_local(sid, meta, av_data["keyframes"], lt_item=lt_item, kb=kb)
+    if se_item:
+        merge_scene_elements_kb(sid, se_item)
+        print(f"  [场景要素 B2] 本地规则完成：{se_item['tier']}（{se_item['pass_cnt']}绿/{se_item['fail_cnt']}红 · 核心UI遮挡 {se_item['metrics']['max_ui_overlap_pct']}%）")
 
     # 同步 index.html 顶部总场次徽章
     idx_p = SITE_ROOT / "index.html"
@@ -1627,6 +2087,15 @@ def re_evaluate_sessions(sids: list, kb_path: Path = None):
         meta["biz_round_cnt"] = len(biz_rounds)
         meta["avg_round_min"] = round(sum(r["dur_min"] for r in biz_rounds) / max(1, len(biz_rounds)), 1)
 
+        # 5B) 若该场尚无 B2 场景要素分析，自动使用本地规则补齐并合入 scene_elements_kb.js（不覆盖人工精审基准）
+        se_path = SITE_ROOT / "data" / "scene_elements_kb.js"
+        if se_path.exists():
+            se_kb_cur = load_js_var(se_path)
+            if sid not in (se_kb_cur.get("sessions") or {}):
+                se_item = compute_scene_elements_local(sid, meta, D.get("keyframes", []), lt_item=lt_item, kb=kb)
+                if se_item:
+                    merge_scene_elements_kb(sid, se_item)
+
         # 6) Dry-run 生成并落盘由 KB 驱动的 LLM Prompt（零 API 消耗即可校验）
         prompt_txt = build_llm_prompt_from_kb(kb, meta, boards, gaps, utts, lt_item=lt_item, bench_diff=bench_diff)
         WORK_DIR.mkdir(parents=True, exist_ok=True)
@@ -1711,9 +2180,23 @@ def main():
     parser.add_argument("--crowd", default="目标消费人群", help="目标人群")
     parser.add_argument("--skip-compress", action="store_true", help="跳过 540p 网页视频压缩")
     parser.add_argument("--re-evaluate", default="", help="使用最新 data/kb_rules.json 重评指定场次（逗号分隔，如 32,33,34）")
+    parser.add_argument("--test-scene-el", default="", help="干跑测试本地 B2 场景要素规则引擎（逗号分隔场次，如 07,15,22,28,33，不写盘）")
     parser.add_argument("--rebuild-rounds", action="store_true", help="为全库所有场次批量生成真实业务循环轮次 biz_rounds")
     parser.add_argument("--kb-rules", default="", help="可选：指定自定义 kb_rules.json 路径")
     args = parser.parse_args()
+
+    if args.test_scene_el.strip():
+        kb = load_kb_rules(Path(args.kb_rules) if args.kb_rules else None)
+        lt = load_js_var(SITE_ROOT / "data" / "lighting_kb.js")
+        for raw_sid in [x.strip() for x in args.test_scene_el.split(",") if x.strip()]:
+            sid = raw_sid.zfill(2)
+            D = load_js_var(SITE_ROOT / "data" / "sessions_js" / f"{sid}.js")
+            res = compute_scene_elements_local(sid, D["meta"], D.get("keyframes", []), lt_item=lt.get("sessions_31", {}).get(sid), kb=kb)
+            if res:
+                m = res["metrics"]
+                print(f"[{sid} {res['name']}] adapted={res['adapted']} | {res['tier']} ({res['pass_cnt']}G/{res['mid_cnt']}Y/{res['fail_cnt']}R) | R={res['rules']} | occ={m['max_ui_overlap_pct']}% | diff={m['prod_face_diff']} | over={m['prod_overexp_pct']}%")
+                print(f"   Top1动作: {res['top3_actions'][0]}")
+        return
 
     if args.rebuild_rounds:
         rebuild_all_business_rounds()
