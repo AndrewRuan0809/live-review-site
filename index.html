@@ -1255,7 +1255,7 @@ function renderSessionPage(D, initTab) {
 
   document.getElementById("sessLeft").innerHTML = `
     <div class="vwrap">
-      <video id="vid" ${videoSrcAttr} controls preload="metadata" poster="${posterUrl}"></video>
+      <video id="vid" ${videoSrcAttr} controls preload="none" poster="${posterUrl}"></video>
       ${videoHint}
     </div>
     <div class="live-hud">
@@ -2149,8 +2149,19 @@ function updateHud(sec, syncTableBoxOnly) {
 
 function seekTo(sec) {
   const vid = document.getElementById("vid");
+  const target = Math.max(0, sec);
   if (vid) {
-    try { vid.currentTime = Math.max(0, sec); vid.play().catch(()=>{}); } catch(e){}
+    try {
+      if (vid.readyState >= 1) {
+        vid.currentTime = target;
+        vid.play().catch(()=>{});
+      } else {
+        vid.addEventListener("loadedmetadata", () => {
+          try { vid.currentTime = target; vid.play().catch(()=>{}); } catch(e){}
+        }, { once: true });
+        vid.load();
+      }
+    } catch(e){}
   }
   updateHud(sec, true);
 }
