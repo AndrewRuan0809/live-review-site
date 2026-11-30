@@ -418,6 +418,17 @@ details.subfold summary{cursor:pointer;font-size:12px;font-weight:700;color:#6d4
 .bm-act-top{display:flex;align-items:center;justify-content:space-between;gap:5px;font-weight:700;color:var(--ink)}
 .bm-act-cmp{font-size:11px;color:#3c5874;background:#eef3f8;border-radius:5px;padding:2px 6px;display:inline-block}
 
+/* 真实业务循环轮次（N轮）可视化节奏条 */
+.br-ribbon{display:flex;gap:4px;margin:7px 0 9px;width:100%}
+.br-seg{min-width:44px;border-radius:7px;padding:5px 7px;font-size:11px;line-height:1.35;cursor:pointer;border:1px solid var(--line);background:#fdfcf8;transition:.12s;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.br-seg:hover{transform:translateY(-1px);box-shadow:0 2px 7px rgba(47,44,38,.1)}
+.br-seg.g{background:#f2f8ec;border-color:#bfd6aa;color:#2e4a1b}
+.br-seg.r{background:#fdf2ef;border-color:#e8c4ba;color:#823522}
+.br-seg.y{background:#fdf8ec;border-color:#ebd7aa;color:#6d4e16}
+.br-seg.b{background:#eef3f8;border-color:#c4d4e3;color:#2d455c}
+.br-seg b{display:block;font-size:11.4px}
+.br-seg span{font-size:10px;opacity:.85}
+
 /* 放大灯箱 Modal */
 .lt-modal{position:fixed;inset:0;background:rgba(20,18,15,.82);z-index:999;display:none;align-items:center;justify-content:center;padding:24px}
 .lt-modal.open{display:flex}
@@ -656,7 +667,7 @@ function renderOverview() {
     },
     {
       cls: "c-acc", tag: "开播直用", title: "📣 开播前 4 句话 & 整场状态走势",
-      desc: "把整场分析浓缩为开播前直接跟主播说的 4 条可执行动作，结合三轮状态进度条识别后半场掉档、全程匀速平淡、眼神低头看稿等问题。",
+      desc: "把整场分析浓缩为开播前直接跟主播说的 4 条可执行动作，结合前/中/后三段状态衰减条与真实循环轮次拆解识别掉档与漏讲。",
       actTxt: "看状态下滑场（氧气能量VB）→", act: "switchToSession('28')"
     },
     {
@@ -1147,7 +1158,7 @@ function renderKBPage() {
               <li><b>拉开段落声学落差</b>：塑品段压慢语速重读数字，促单段提能量拉高亢，提问/报价后留 0.8 秒停顿。</li>
             </ul>
             <div class="roi-ft">
-              <span>配合单场 6 张抓拍与三轮曲线逐场精进</span>
+              <span>配合单场 6 张抓拍与前/中/后三段状态衰减曲线逐场精进</span>
               <button class="btn blu" onclick="switchToKB('emo')">查看 6 维情绪标准 →</button>
             </div>
           </div>
@@ -1660,10 +1671,12 @@ function renderSessionPage(D, initTab) {
   }).join("");
 
   const rScores = ma.round_scores || [];
-  const rStripHtml = rScores.length ? `<div class="r-strip">${rScores.map(r => {
+  const segLabels = ["前段 (1/3)", "中段 (2/3)", "后段 (3/3)"];
+  const rStripHtml = rScores.length ? `<div class="mut" style="margin-bottom:4px">⏱ <b>时间三段状态衰减监测</b>（按总时长三等分测主播后程疲劳；业务讲解循环请看「话术复盘」真实 N 轮拆解）：</div><div class="r-strip">${rScores.map((r, idx) => {
     const col = r.score >= 68 ? "#567a38" : (r.score >= 58 ? "#a8792a" : "#b5624a");
+    const segName = segLabels[idx] || ("第 " + r.round + " 段");
     return `<div class="r-card">
-      <div class="rt"><span>第 ${r.round} 轮 <span class="mut">${r.span}</span></span><b style="color:${col}">状态分 ${r.score}</b></div>
+      <div class="rt"><span>${segName} <span class="mut">${r.span}</span></span><b style="color:${col}">状态分 ${r.score}</b></div>
       <div class="rbar"><i style="width:${Math.min(100, Math.max(8, r.score))}%;background:${col}"></i></div>
       <div class="rm"><span>出镜 ${r.face_pct}% · 微笑 ${r.smile.toFixed(2)}</span><span>高亢 ${r.vh}${r.orders!=null?' · '+r.orders+'单':''}</span></div>
     </div>`;
@@ -1785,16 +1798,37 @@ function renderSessionPage(D, initTab) {
     </div>
   `).join("") : `<div class="mut">本场暂无显著成交高峰切片。</div>`;
 
-  const roundRows = D.rounds.map(rd => `<tr>
-    <td class="l"><b>第 ${rd.round} 轮</b> <span class="mut">${esc(rd.span || (fmtT(rd.t0)+'–'+fmtT(rd.t1)))}</span></td>
-    <td><b>${fmtV(rd.vh ?? rd.voice_high,1)}</b></td>
-    <td>${fmtV(rd.cps,2)}</td>
-    <td>${rd.face_rate!=null?Math.round(rd.face_rate*100)+'%':'—'}</td>
-    <td>${fmtV(rd.smile,2)}</td>
-    <td>${fmtV(rd.addr_per100,2)}</td>
-    <td>${fmtV(rd.price_pct,0,'%')}</td>
-    <td>${rd.online_avg!=null?rd.online_avg:(rd.online_peak??'—')}</td>
-    <td><b>${rd.orders_sum!=null?rd.orders_sum+'单':'—'}</b></td>
+  const bizRounds = (D.biz_rounds && D.biz_rounds.length) ? D.biz_rounds : D.rounds.map(rd => ({
+    round: rd.round, t0: rd.t0, t1: rd.t1, span: rd.span || (fmtT(rd.t0)+'–'+fmtT(rd.t1)),
+    dur_s: Math.max(1, (rd.t1 - rd.t0 + 1)), dur_min: Number(((rd.t1 - rd.t0 + 1)/60).toFixed(1)),
+    trigger: "历史切分", open_txt: "", deep_hook_pct: null, urge_pct: rd.price_pct,
+    completeness: "常规推进", comp_cls: "b", vh: rd.vh ?? rd.voice_high, cps: rd.cps,
+    face_pct: rd.face_rate!=null?Math.round(rd.face_rate*100):null, smile: rd.smile,
+    addr_per100: rd.addr_per100, online_avg: rd.online_avg ?? rd.online_peak,
+    orders: rd.orders_sum, orders_pm: null, gap_mins: 0
+  }));
+  const avgRoundMin = (bizRounds.reduce((a, r) => a + (r.dur_min || 0), 0) / Math.max(1, bizRounds.length)).toFixed(1);
+  const compOkCnt = bizRounds.filter(r => r.comp_cls === "g").length;
+  const brRibbonHtml = `<div class="br-ribbon">${bizRounds.map(r => {
+    const flexW = Math.max(1, Math.round(r.dur_s || 60));
+    return `<div class="br-seg ${r.comp_cls||'b'}" style="flex:${flexW}" onclick="seekTo(${r.t0})" title="点击跳播第 ${r.round} 轮 (${r.span}) · ${esc(r.trigger)}：${esc(r.open_txt)}">
+      <b>R${r.round} · ${r.dur_min}分</b>
+      <span>${esc(r.completeness)}${r.orders!=null?' · '+r.orders+'单':''}</span>
+    </div>`;
+  }).join("")}</div>`;
+
+  const roundRows = bizRounds.map(rd => `<tr onclick="seekTo(${rd.t0})" style="cursor:pointer" title="点击跳播第 ${rd.round} 轮起点 (${fmtT(rd.t0)})">
+    <td class="l"><b>第 ${rd.round} 轮</b> <span class="mut">${esc(rd.span)} (${rd.dur_min}分)</span></td>
+    <td class="l" style="white-space:normal;max-width:260px">
+      <span style="color:var(--ink)">${rd.open_txt ? '“'+esc(rd.open_txt)+'”' : '—'}</span>
+      <span class="mut" style="display:block;font-size:10px">${esc(rd.trigger || '')}</span>
+    </td>
+    <td><span class="tg ${rd.comp_cls||'b'}">${esc(rd.completeness||'—')}</span></td>
+    <td class="${rd.deep_hook_pct!=null?(rd.deep_hook_pct>=25?'j ok':'j no'):''}">${rd.deep_hook_pct!=null?fmtV(rd.deep_hook_pct,0,'%'):'—'}</td>
+    <td>${fmtV(rd.urge_pct,0,'%')}</td>
+    <td>${fmtV(rd.vh,1)} / ${fmtV(rd.smile,2)} / ${fmtV(rd.addr_per100,1)}</td>
+    <td>${rd.online_avg!=null?rd.online_avg:'—'}</td>
+    <td><b>${rd.orders!=null?rd.orders+'单':'—'}</b>${rd.orders_pm!=null?`<span class="mut"> (${rd.orders_pm}/分)</span>`:''}</td>
   </tr>`).join("");
 
   const fm = D.flow_match;
@@ -1980,7 +2014,7 @@ function renderSessionPage(D, initTab) {
       <!-- 4. 话术节奏与 12 核心锚点深挖 -->
       <div class="panel">
         <div class="mode-tabs">
-          <button class="mode-btn on" id="tabStableBtn" onclick="switchMode('stable')">⚡ 承接节奏与三轮对比</button>
+          <button class="mode-btn on" id="tabStableBtn" onclick="switchMode('stable')">⚡ 承接节奏与真实轮次拆解（${bizRounds.length}轮）</button>
           <button class="mode-btn" id="tabTuneBtn" onclick="switchMode('tune')">🛠️ 12 核心锚点与画面建议</button>
         </div>
 
@@ -1989,19 +2023,23 @@ function renderSessionPage(D, initTab) {
             <div class="box" style="border-left:3.5px solid ${m.deep_pitch_pct>=25?'#567a38':'#b5624a'}">
               <h4>深度塑品 + 留人唤需占比</h4>
               <div style="font-size:20px;font-weight:700;color:${m.deep_pitch_pct>=25?'#426427':'#b5624a'}">${fmtV(m.deep_pitch_pct,1,'%')}</div>
-              <div class="mut">31 场实证：r单=+0.34，压空窗 r=-0.28，建议保持 ≥ 25%。</div>
+              <div class="mut">31 场建模实证：r单=+0.34，压空窗 r=-0.28，建议保持 ≥ 25%。</div>
             </div>
             <div class="box" style="border-left:3.5px solid ${m.idle_pct>=32?'#b5624a':'#567a38'}">
               <h4>互动答疑 / 过渡占比</h4>
               <div style="font-size:20px;font-weight:700;color:${m.idle_pct>=32?'#b5624a':'#426427'}">${fmtV(m.idle_pct,1,'%')}</div>
-              <div class="mut">31 场实证：r空窗=+0.32，答疑后需顺手带回卖点或链接收口。</div>
+              <div class="mut">31 场建模实证：r空窗=+0.32，答疑后需顺手带回卖点或链接收口。</div>
             </div>
           </div>
           <div class="box" style="margin-bottom:10px">
-            <h4>三轮话术 × 情绪对比</h4>
+            <h4 style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px">
+              <span>🔄 真实业务循环轮次拆解（共 ${bizRounds.length} 轮 · 均 ${avgRoundMin} 分/轮 · 完整闭环 ${compOkCnt}/${bizRounds.length}）</span>
+              <span class="mut" style="font-weight:400">基于「促单收口 → 重起留人/塑品」切分 · 点击任意轮次直达原片</span>
+            </h4>
+            ${brRibbonHtml}
             <div class="tbl-wrap" style="margin-top:4px">
               <table class="tbl">
-                <thead><tr><th class="l">轮次</th><th>能量</th><th>语速</th><th>出镜</th><th>微笑</th><th>称呼/百字</th><th>促单占比</th><th>均在线</th><th>下单</th></tr></thead>
+                <thead><tr><th class="l">轮次与时长</th><th class="l">本轮开场原话（切分依据）</th><th>闭环判定</th><th>塑品+留人</th><th>促单</th><th>能量 / 微笑 / 称呼</th><th>均在线</th><th>本轮下单</th></tr></thead>
                 <tbody>${roundRows}</tbody>
               </table>
             </div>
@@ -2223,7 +2261,7 @@ function buildSessionGlobalHtml(D, advices) {
           <i style="width:${Math.round(midA.length/totA*100)}%;background:#d8a33a"></i>
           <i style="width:${Math.round(missA.length/totA*100)}%;background:#c8452a"></i>
         </div>
-        <div class="g-node-sub">塑品 ${fmtV(m.deep_pitch_pct,0,'%')} · 空转 ${fmtV(m.idle_pct,0,'%')} · 看锚点 →</div>
+        <div class="g-node-sub">塑品 ${fmtV(m.deep_pitch_pct,0,'%')} · 共 ${(D.biz_rounds&&D.biz_rounds.length)||m.biz_round_cnt||'—'} 轮循环 · 看锚点 →</div>
       </div>
 
       <div class="g-node n-d" onclick="switchSessMainTab('emo')" title="点击进入「情绪与状态」明细">
@@ -2324,7 +2362,7 @@ function buildSessionGlobalHtml(D, advices) {
           </div>
           <ul class="roi-list">${p2Items.slice(0,2).map(x => `<li>${x}</li>`).join("")}</ul>
           <div class="roi-ft">
-            <span>结合三轮曲线与抓拍复盘</span>
+            <span>结合前/中/后衰减曲线与抓拍复盘</span>
             <button class="playbtn" onclick="switchSessMainTab('emo')">进情绪页 →</button>
           </div>
         </div>
@@ -2422,11 +2460,13 @@ function drawMegaChart() {
     }
   });
 
-  if (D.rounds.length === 3) {
-    [D.rounds[0].t1 + 1, D.rounds[1].t1 + 1].forEach((ts, idx) => {
+  const chartRounds = (D.biz_rounds && D.biz_rounds.length > 1) ? D.biz_rounds : (D.rounds.length > 1 ? D.rounds : []);
+  if (chartRounds.length > 1) {
+    chartRounds.slice(1).forEach(r => {
+      const ts = r.t0;
       const x = xOf(ts);
       mkSvg("line", {x1: x, y1: 16, x2: x, y2: Y4B, stroke: "#c4baa6", "stroke-dasharray": "4 3"}, svg);
-      mkSvg("text", {x: x + 4, y: 13, "font-size": 9.4, fill: "#8a6a2f", "font-weight": 700}, svg).textContent = `第${idx+2}轮 (${fmtT(ts)})`;
+      mkSvg("text", {x: x + 3, y: 13, "font-size": 9.0, fill: "#8a6a2f", "font-weight": 700}, svg).textContent = `R${r.round} (${fmtT(ts)})`;
     });
   }
 

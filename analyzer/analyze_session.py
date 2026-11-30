@@ -265,6 +265,216 @@ ADDR_WORDS = ["姐姐们", "姐姐", "家人们", "家人", "宝宝们", "宝宝
 PARTICLE_WORDS = ["对不对", "是不是", "好不好", "好吧", "好吗", "对吧", "看到没", "是吧", "哈", "呀", "呢", "啊"]
 URGE_WORDS = ["321", "三二一", "抢光", "倒计时", "去拍", "下单", "手速", "抢", "加单", "最后", "名额", "上车", "拍下", "抓紧", "赶紧"]
 
+ROUND_CLOSE_RE = re.compile(r"321|三二一|上链接|去拍|下单|手速|倒计时|抢光|拍一发|拍三发|拍3发|到手|号链接|最后.*单|库存|上车|抓紧|赶紧拍|拼手速|链接给")
+ROUND_RESTART_RE = re.compile(r"刚进来|新进来|新进|欢迎.*进入|再给大家|再来一遍|重新讲|下一波|过一遍|先别走|没拍到.*听|给新来的|听好了|重新说")
+
+
+def segment_business_rounds(D: dict) -> list:
+    """基于「促单逼单收口 → 新一轮留人/塑品重启」自动切分真实业务循环轮次，并计算每轮闭环指标。"""
+    meta = D.get("meta") or {}
+    utts = D.get("utts") or []
+    series = D.get("series") or []
+    mstats = D.get("minute_stats") or []
+    dur_s = int(round(meta.get("dur_s") or (len(series) if series else 600)))
+    if dur_s <= 0:
+        dur_s = 600
+
+    def open_snippet(start_idx: int) -> str:
+        buf = ""
+        for k in range(start_idx, min(len(utts), start_idx + 4)):
+            t = str(utts[k].get("tx", "")).strip()
+            if not t:
+                continue
+            buf = (buf + " " + t).strip() if buf else t
+            if len(buf) >= 24:
+                break
+        return buf[:36]
+
+    if not utts:
+        cuts = [(0.0, "全程单轮", "")]
+    else:
+        u_info = []
+        for i, u in enumerate(utts):
+            tx = str(u.get("tx", ""))
+            fn = str(u.get("fn", ""))
+            t0 = float(u.get("t0", 0))
+            t1 = float(u.get("t1", t0 + 2))
+            is_close = (fn == "开价促单") or bool(ROUND_CLOSE_RE.search(tx))
+            is_pitch = fn in ("留人唤需", "深度塑品")
+            is_restart = bool(ROUND_RESTART_RE.search(tx))
+            u_info.append((i, t0, t1, fn, is_close, is_pitch, is_restart, tx))
+
+        # 1) 合并间隔 <= 25s 的促单句形成促单收口块
+        close_blocks = []
+        cur = None
+        for idx, t0, t1, fn, is_close, is_pitch, is_restart, tx in u_info:
+            if is_close:
+                if cur is None:
+                    cur = [t0, t1, 1, idx, idx]
+                elif t0 - cur[1] <= 25.0:
+                    cur[1] = max(cur[1], t1)
+                    cur[2] += 1
+                    cur[4] = idx
+                else:
+                    if (cur[1] - cur[0] >= 8.0) or cur[2] >= 2:
+                        close_blocks.append(cur)
+                    cur = [t0, t1, 1, idx, idx]
+        if cur and ((cur[1] - cur[0] >= 8.0) or cur[2] >= 2):
+            close_blocks.append(cur)
+
+        # 2) 在每个有效促单块结束后寻找新一轮留人/塑品/新客重启点
+        MIN_ROUND_S, MIN_TAIL_S, MAX_ROUND_S = 120.0, 85.0, 480.0
+        cuts = [(0.0, "首轮开场", open_snippet(0))]
+        for cb_t0, cb_t1, cb_cnt, cb_i0, cb_i1 in close_blocks:
+            last_cut = cuts[-1][0]
+            if cb_t1 - last_cut < MIN_ROUND_S or dur_s - cb_t1 < MIN_TAIL_S:
+                continue
+            best = None
+            for j in range(cb_i1 + 1, len(u_info)):
+                _, jt0, jt1, jfn, jc, jp, jr, jtx = u_info[j]
+                if jt0 - cb_t1 > 90.0:
+                    break
+                if jt0 - last_cut < MIN_ROUND_S or dur_s - jt0 < MIN_TAIL_S:
+                    continue
+                if jr:
+                    best = (jt0, "促单收口→新客重启", open_snippet(j))
+                    break
+                if jp and not jc:
+                    pitch_dur = 0.0
+                    for k in range(j, len(u_info)):
+                        if u_info[k][1] - jt0 > 25.0:
+                            break
+                        if u_info[k][5] and not u_info[k][4]:
+                            pitch_dur += max(1.5, u_info[k][2] - u_info[k][1])
+                    if pitch_dur >= 10.0:
+                        best = (jt0, "促单收口→重起留人塑品", open_snippet(j))
+                        break
+            if best:
+                cuts.append(best)
+
+        # 3) 超长段（>8分钟）次优细分，防止漏切
+        refined = [cuts[0]]
+        all_ends = [c[0] for c in cuts[1:]] + [float(dur_s)]
+        for ci, cut in enumerate(cuts):
+            seg_start, seg_end = cut[0], all_ends[ci]
+            if ci > 0:
+                refined.append(cut)
+            while seg_end - seg_start > MAX_ROUND_S:
+                lo, hi = seg_start + 180.0, min(seg_end - 120.0, seg_start + 420.0)
+                if hi <= lo:
+                    break
+                cand = None
+                for j, jt0, jt1, jfn, jc, jp, jr, jtx in u_info:
+                    if lo <= jt0 <= hi:
+                        if jr:
+                            cand = (jt0, "长段新客重启", open_snippet(j))
+                            break
+                        if jp and not jc and cand is None:
+                            cand = (jt0, "长段塑品重起", open_snippet(j))
+                if cand is None:
+                    mid_t = (lo + hi) / 2.0
+                    j_near = min(range(len(u_info)), key=lambda idx: abs(u_info[idx][1] - mid_t))
+                    cand = (u_info[j_near][1], "长段节奏均衡切分", open_snippet(j_near))
+                refined.append(cand)
+                seg_start = cand[0]
+        refined.sort(key=lambda x: x[0])
+        cuts = refined
+
+    # 4) 组装每一轮的完整指标（精准按秒重叠分摊 minute_stats 成交，保证总单数对齐）
+    has_orders = any(ms.get("orders") is not None for ms in mstats)
+    biz_rounds = []
+    for ri, (rt0_f, trig, otxt) in enumerate(cuts):
+        rt0 = int(round(rt0_f))
+        rt1 = int(round(cuts[ri + 1][0] - 1)) if ri + 1 < len(cuts) else max(rt0, dur_s - 1)
+        r_dur = max(1, rt1 - rt0 + 1)
+        r_min = r_dur / 60.0
+
+        # 从 series 提取声画与功能占比
+        s_rows = [row for row in series if rt0 <= row[0] <= rt1]
+        if s_rows:
+            fn_cnt = Counter(row[5] for row in s_rows)
+            n_sr = len(s_rows)
+            hook_pct = round(fn_cnt.get(0, 0) / n_sr * 100.0, 1)
+            pitch_pct = round(fn_cnt.get(1, 0) / n_sr * 100.0, 1)
+            urge_pct = round(fn_cnt.get(2, 0) / n_sr * 100.0, 1)
+            qa_pct = round(fn_cnt.get(3, 0) / n_sr * 100.0, 1)
+            vhs = [row[3] for row in s_rows if row[3] is not None]
+            cpss = [row[4] for row in s_rows if row[4] is not None and row[4] > 0]
+            sms = [row[6] for row in s_rows if row[6] is not None]
+            faces = [row[9] for row in s_rows if row[9] is not None]
+            ons = [row[1] for row in s_rows if row[1] is not None]
+            vh_avg = round(sum(vhs) / len(vhs), 1) if vhs else None
+            cps_avg = round(sum(cpss) / len(cpss), 2) if cpss else None
+            sm_avg = round(sum(sms) / len(sms), 3) if sms else None
+            face_pct = int(round(sum(faces) / len(faces) * 100)) if faces else None
+            on_avg = int(round(sum(ons) / len(ons))) if ons else None
+        else:
+            hook_pct = pitch_pct = urge_pct = qa_pct = 0.0
+            vh_avg = cps_avg = sm_avg = face_pct = on_avg = None
+
+        # 从 utts 提取本轮称呼密度
+        r_utts = [u for u in utts if rt0 <= float(u.get("t0", 0)) <= rt1]
+        tot_chars = sum(len(re.sub(r"[\s，。！？,.!?]", "", str(u.get("tx", "")))) for u in r_utts)
+        addr_hits = sum(sum(str(u.get("tx", "")).count(w) for w in ADDR_WORDS) for u in r_utts)
+        addr_p100 = round(addr_hits / max(1, tot_chars) * 100.0, 2) if tot_chars >= 20 else 0.0
+
+        # 从 minute_stats 精确分摊本轮成交单数与空窗分钟数
+        r_orders = None
+        r_gap_mins = 0
+        if has_orders:
+            ord_acc = 0.0
+            for ms in mstats:
+                mt0, mt1 = int(ms.get("t0", ms["m"] * 60)), int(ms.get("t1", ms["m"] * 60 + 59))
+                ov_s = max(0, min(rt1, mt1) - max(rt0, mt0) + 1)
+                if ov_s > 0:
+                    m_dur = max(1, mt1 - mt0 + 1)
+                    if ms.get("orders") is not None:
+                        ord_acc += float(ms["orders"]) * (ov_s / m_dur)
+                    if ms.get("is_gap") and ov_s >= m_dur * 0.5:
+                        r_gap_mins += 1
+            r_orders = int(round(ord_acc))
+        r_opm = round(r_orders / max(0.5, r_min), 1) if r_orders is not None else None
+
+        # 闭环完整度判定
+        deep_hook = round(hook_pct + pitch_pct, 1)
+        if deep_hook >= 20.0 and urge_pct >= 10.0:
+            comp, comp_cls = "完整闭环", "g"
+        elif urge_pct >= 15.0 and deep_hook < 20.0:
+            comp, comp_cls = "缺塑品硬逼单", "r"
+        elif deep_hook >= 25.0 and urge_pct < 8.0:
+            comp, comp_cls = "讲品偏少收口", "y"
+        elif qa_pct >= 55.0:
+            comp, comp_cls = "答疑互动为主", "y"
+        else:
+            comp, comp_cls = "常规推进", "b"
+
+        biz_rounds.append(dict(
+            round=ri + 1, t0=rt0, t1=rt1, span=f"{fmt_t(rt0)}–{fmt_t(rt1)}",
+            dur_s=r_dur, dur_min=round(r_min, 1),
+            trigger=trig, open_txt=otxt,
+            hook_pct=hook_pct, pitch_pct=pitch_pct, deep_hook_pct=deep_hook,
+            urge_pct=urge_pct, qa_pct=qa_pct,
+            completeness=comp, comp_cls=comp_cls,
+            vh=vh_avg, cps=cps_avg, face_pct=face_pct, smile=sm_avg,
+            addr_per100=addr_p100, online_avg=on_avg,
+            orders=r_orders, orders_pm=r_opm, gap_mins=r_gap_mins,
+        ))
+
+    # 同步刷新 utts[].r 和 series[][11] 为真实业务轮次编号（1..N）
+    def find_round(sec_val):
+        for br in biz_rounds:
+            if br["t0"] <= sec_val <= br["t1"]:
+                return br["round"]
+        return biz_rounds[-1]["round"] if biz_rounds else 1
+
+    for u in utts:
+        u["r"] = find_round(float(u.get("t0", 0)))
+    for row in series:
+        if len(row) > 11:
+            row[11] = find_round(row[0])
+
+    return biz_rounds
+
 
 def map_text_to_func(tx: str) -> int:
     if re.search(r"号链接|去拍|下单|到手|块钱|立减|抢|321|倒计时|库存|拍.*发", tx):
@@ -1269,6 +1479,11 @@ def analyze_one_video(video_path: Path, name: str, product: str, price: str, cro
         flow_match=None, func_stats=func_stats, emo_functions=[], boards=boards, ext_dimensions=[],
         keyframes=av_data["keyframes"], utts=unified_utts,
     )
+    # 真实业务循环轮次切分（与情绪前/中/后三段衰减解耦）
+    biz_rounds = segment_business_rounds(merged_sess)
+    merged_sess["biz_rounds"] = biz_rounds
+    meta["biz_round_cnt"] = len(biz_rounds)
+    meta["avg_round_min"] = round(sum(r["dur_min"] for r in biz_rounds) / max(1, len(biz_rounds)), 1)
 
     # 写入单场 sessions_js/{sid}.js
     out_js = SITE_ROOT / "data" / "sessions_js" / f"{sid}.js"
@@ -1418,7 +1633,13 @@ def re_evaluate_sessions(sids: list, kb_path: Path = None):
             ),
         ]
 
-        # 5) Dry-run 生成并落盘由 KB 驱动的 LLM Prompt（零 API 消耗即可校验）
+        # 5) 同步刷新真实业务循环轮次
+        biz_rounds = segment_business_rounds(D)
+        D["biz_rounds"] = biz_rounds
+        meta["biz_round_cnt"] = len(biz_rounds)
+        meta["avg_round_min"] = round(sum(r["dur_min"] for r in biz_rounds) / max(1, len(biz_rounds)), 1)
+
+        # 6) Dry-run 生成并落盘由 KB 驱动的 LLM Prompt（零 API 消耗即可校验）
         prompt_txt = build_llm_prompt_from_kb(kb, meta, boards, gaps, utts, lt_item=lt_item, bench_diff=bench_diff)
         WORK_DIR.mkdir(parents=True, exist_ok=True)
         prompt_file = WORK_DIR / f"prompt_dryrun_{sid}.txt"
@@ -1458,6 +1679,36 @@ def re_evaluate_sessions(sids: list, kb_path: Path = None):
     return summary
 
 
+def rebuild_all_business_rounds():
+    """为全库所有场次统一重算真实业务循环轮次（biz_rounds），保留原有情绪前/中/后三段（round_scores）不变。"""
+    ov_path = SITE_ROOT / "data" / "overview.js"
+    ov = load_js_var(ov_path)
+    sess_dir = SITE_ROOT / "data" / "sessions_js"
+    print("\n🔄 开始为全库场次批量生成真实业务循环轮次（biz_rounds）...")
+    ov_map = {s["id"]: s for s in ov.get("sessions", [])}
+    for p in sorted(sess_dir.glob("*.js")):
+        D = load_js_var(p)
+        sid = D["meta"]["id"]
+        biz_rounds = segment_business_rounds(D)
+        D["biz_rounds"] = biz_rounds
+        avg_m = round(sum(r["dur_min"] for r in biz_rounds) / max(1, len(biz_rounds)), 1)
+        D["meta"]["biz_round_cnt"] = len(biz_rounds)
+        D["meta"]["avg_round_min"] = avg_m
+        p.write_text(
+            f'window.__UNIFIED_SESS = window.__UNIFIED_SESS || {{}};\nwindow.__UNIFIED_SESS["{sid}"] = '
+            + json.dumps(D, ensure_ascii=False, separators=(",", ":")) + ";\n",
+            encoding="utf-8",
+        )
+        if sid in ov_map:
+            ov_map[sid]["biz_round_cnt"] = len(biz_rounds)
+            ov_map[sid]["avg_round_min"] = avg_m
+        ord_sum = sum(r["orders"] for r in biz_rounds if r["orders"] is not None)
+        comp_ok = sum(1 for r in biz_rounds if r["comp_cls"] == "g")
+        print(f"  ✅ {sid} {D['meta']['name']:18s} | {D['meta']['dur_s']/60:4.1f}m -> {len(biz_rounds):2d}轮(均{avg_m:3.1f}m) | 完整闭环 {comp_ok}/{len(biz_rounds)} | 单数校验 {ord_sum} vs {D['meta'].get('orders_total')}")
+    ov_path.write_text("window.__UNIFIED_OV = " + json.dumps(ov, ensure_ascii=False, separators=(",", ":")) + ";\n", encoding="utf-8")
+    print("🎉 全库真实业务循环轮次刷新完成！")
+
+
 def main():
     load_dotenv()
     parser = argparse.ArgumentParser(description="抖音直播复盘系统 · 跨平台一键分析引擎（KB-as-Code）")
@@ -1468,8 +1719,13 @@ def main():
     parser.add_argument("--crowd", default="目标消费人群", help="目标人群")
     parser.add_argument("--skip-compress", action="store_true", help="跳过 540p 网页视频压缩")
     parser.add_argument("--re-evaluate", default="", help="使用最新 data/kb_rules.json 重评指定场次（逗号分隔，如 32,33,34）")
+    parser.add_argument("--rebuild-rounds", action="store_true", help="为全库所有场次批量生成真实业务循环轮次 biz_rounds")
     parser.add_argument("--kb-rules", default="", help="可选：指定自定义 kb_rules.json 路径")
     args = parser.parse_args()
+
+    if args.rebuild_rounds:
+        rebuild_all_business_rounds()
+        return
 
     if args.re_evaluate.strip():
         sids = [x.strip() for x in args.re_evaluate.split(",") if x.strip()]
