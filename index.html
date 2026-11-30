@@ -344,11 +344,12 @@ details.subfold summary{cursor:pointer;font-size:12px;font-weight:700;color:#6d4
 .lt-gate-banner{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:#fdfcf8;border:1px solid #d5e2ee;border-left:4px solid #2e8b7a;border-radius:9px;padding:9px 13px;margin-bottom:12px;font-size:12.2px}
 .lt-cmp-card{border:1px solid var(--line);border-radius:10px;background:#fdfcf8;padding:12px 14px;margin-bottom:11px}
 
-/* 单场三主分页切换条：话术 / 情绪 / 场景 */
-.sess-main-tabs{display:flex;gap:8px;margin:2px 0 13px;padding:6px;background:#f4efe4;border:1px solid #e3dac6;border-radius:11px;position:sticky;top:0;z-index:15}
-.sess-tab-btn{flex:1;border:1px solid transparent;background:transparent;color:#5b564a;border-radius:8px;padding:8px 12px;font-size:13px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px;transition:.14s}
+/* 单场四主分页切换条：全局诊断 / 话术 / 情绪 / 场景 */
+.sess-main-tabs{display:flex;gap:7px;margin:2px 0 13px;padding:6px;background:#f4efe4;border:1px solid #e3dac6;border-radius:11px;position:sticky;top:0;z-index:15}
+.sess-tab-btn{flex:1;border:1px solid transparent;background:transparent;color:#5b564a;border-radius:8px;padding:8px 10px;font-size:12.6px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;transition:.14s;white-space:nowrap}
 .sess-tab-btn:hover{background:#fffdf7;color:var(--ink)}
 .sess-tab-btn.on{background:#fff;color:var(--ink);border-color:#d8cbb0;box-shadow:0 2px 7px rgba(47,44,38,.09)}
+.sess-tab-btn.on.t-global{border-bottom:3px solid var(--ink);color:var(--ink)}
 .sess-tab-btn.on.t-talk{border-bottom:3px solid var(--acc);color:#6d4e16}
 .sess-tab-btn.on.t-emo{border-bottom:3px solid #4c6b8a;color:#2d455c}
 .sess-tab-btn.on.t-scene{border-bottom:3px solid #2e8b7a;color:#1f6154}
@@ -356,6 +357,66 @@ details.subfold summary{cursor:pointer;font-size:12px;font-weight:700;color:#6d4
 .scene-slot-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:8px}
 .scene-slot{background:#fdfcf8;border:1px dashed #d6ccb8;border-radius:9px;padding:10px 12px;font-size:12px;line-height:1.58}
 .scene-slot h4{margin:0 0 5px;font-size:13px;display:flex;align-items:center;justify-content:space-between;gap:6px}
+
+/* 统一知识库主导航页签 & ROI 优先级矩阵 */
+.kb-subtabs{display:flex;gap:7px;padding:6px;background:#f4efe4;border:1px solid #e3dac6;border-radius:11px;margin:0 0 14px;flex-wrap:wrap}
+.kb-subtab{flex:1;min-width:150px;border:1px solid transparent;background:transparent;color:#5b564a;border-radius:8px;padding:8px 12px;font-size:12.8px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;transition:.14s}
+.kb-subtab:hover{background:#fffdf7;color:var(--ink)}
+.kb-subtab.on{background:#fff;color:var(--ink);border-color:#d8cbb0;box-shadow:0 2px 7px rgba(47,44,38,.09);border-bottom:3px solid #3c5874}
+.kb-subtab.on.t-lt{border-bottom-color:#2e8b7a;color:#1f6154}
+.kb-subtab.on.t-talk{border-bottom-color:var(--acc);color:#6d4e16}
+.kb-subtab.on.t-emo{border-bottom-color:#4c6b8a;color:#2d455c}
+
+.roi-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:11px;margin-top:8px}
+.roi-card{border:1px solid var(--line);border-top:4px solid var(--acc);border-radius:10px;background:#fff;padding:12px 13px;display:flex;flex-direction:column;gap:8px}
+.roi-card.p0{border-top-color:#2e8b7a;background:linear-gradient(180deg,#f5fbf9 0%,#fff 48%)}
+.roi-card.p1{border-top-color:var(--acc);background:linear-gradient(180deg,#fffdf6 0%,#fff 48%)}
+.roi-card.p2{border-top-color:#4c6b8a;background:linear-gradient(180deg,#f6f9fc 0%,#fff 48%)}
+.roi-hd{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.roi-hd h3{margin:0;font-size:13.8px;color:var(--ink)}
+.roi-meta{display:flex;gap:5px;flex-wrap:wrap;font-size:11px}
+.roi-list{margin:0;padding-left:16px;font-size:12px;line-height:1.62;color:#3f3b32}
+.roi-list li{margin-bottom:3px}
+.roi-ft{margin-top:auto;padding-top:7px;border-top:1px dashed #e9e2d2;display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:11.3px;color:var(--muted)}
+
+/* 单场最左侧全局诊断视图 */
+.g-chain{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-bottom:12px}
+.g-node{position:relative;border:1px solid var(--line);border-top:3.5px solid var(--acc);border-radius:10px;background:#fff;padding:10px 11px;display:flex;flex-direction:column;gap:5px;cursor:pointer;transition:.14s}
+.g-node:hover{border-color:#c9b48a;box-shadow:0 3px 10px rgba(47,44,38,.08);transform:translateY(-1px)}
+.g-node.n-a{border-top-color:#7b6c9c}
+.g-node.n-b{border-top-color:#2e8b7a}
+.g-node.n-c{border-top-color:var(--acc)}
+.g-node.n-d{border-top-color:#4c6b8a}
+.g-node-top{display:flex;align-items:center;justify-content:space-between;gap:4px;font-size:11px;font-weight:700;color:var(--muted)}
+.g-node-val{font-size:15px;font-weight:800;color:var(--ink);line-height:1.25}
+.g-node-sub{font-size:11.2px;color:#5b564a;line-height:1.45}
+.g-mini-bar{height:6px;border-radius:4px;background:#efeae0;overflow:hidden;display:flex;margin-top:2px}
+.g-hero-grid{display:grid;grid-template-columns:1.15fr 1fr;gap:12px;align-items:stretch;margin-bottom:12px}
+.g-score-card{border:1px solid var(--line);border-radius:10px;background:#fdfcf8;padding:11px 13px;display:flex;flex-direction:column;gap:7px}
+.g-bar-row{display:grid;grid-template-columns:92px 1fr 56px;align-items:center;gap:8px;font-size:11.8px}
+.g-bar-track{position:relative;height:9px;border-radius:5px;background:#ede7da;overflow:hidden}
+.g-bar-fill{height:100%;border-radius:5px;transition:width .25s ease}
+.g-bar-bench{position:absolute;top:0;bottom:0;width:2px;background:#2f2c26;opacity:.45}
+.g-verdict-card{border:1px solid #e4cfa0;border-left:4px solid var(--acc);border-radius:10px;background:linear-gradient(180deg,#fffdf6 0%,#fff 100%);padding:11px 14px;display:flex;flex-direction:column;justify-content:space-between;gap:8px}
+.g-verdict-hl{font-size:13.6px;font-weight:700;color:var(--ink);line-height:1.52}
+.g-verdict-tags{display:flex;flex-wrap:wrap;gap:5px}
+
+/* 同类型标杆对照卡（对比优先，慎给绝对分） */
+.bm-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:8px}
+.bm-card{border:1px solid var(--line);border-top:3.5px solid #2e8b7a;border-radius:10px;background:#fdfcf8;padding:11px 12px;display:flex;flex-direction:column;gap:6px;cursor:pointer;transition:.14s}
+.bm-card:hover{border-color:#2e8b7a;box-shadow:0 4px 12px rgba(46,139,122,.12);transform:translateY(-1px)}
+.bm-card-hd{display:flex;align-items:center;justify-content:space-between;gap:5px;font-size:11px;font-weight:700}
+.bm-card-nm{font-size:13.8px;font-weight:800;color:var(--ink)}
+.bm-kv{font-size:11.4px;color:#4a463c;line-height:1.55}
+.bm-diff-box{border:1px solid #d5e2ee;border-left:4px solid #3c5874;border-radius:10px;background:linear-gradient(180deg,#f7fafd 0%,#fff 100%);padding:11px 14px;margin-bottom:12px}
+.bm-diff-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.bm-diff-list{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.bm-act{border:1px solid #e4dfd2;border-radius:8px;background:#fff;padding:8px 10px;font-size:11.8px;line-height:1.52;display:flex;flex-direction:column;gap:4px}
+.bm-act.sev-hi{border-left:3.5px solid #b5624a;background:#fffcfa}
+.bm-act.sev-md{border-left:3.5px solid #a8792a;background:#fffdf8}
+.bm-act.sev-ok{border-left:3.5px solid #567a38;background:#f7fbf4}
+.bm-act-top{display:flex;align-items:center;justify-content:space-between;gap:5px;font-weight:700;color:var(--ink)}
+.bm-act-cmp{font-size:11px;color:#3c5874;background:#eef3f8;border-radius:5px;padding:2px 6px;display:inline-block}
 
 /* 放大灯箱 Modal */
 .lt-modal{position:fixed;inset:0;background:rgba(20,18,15,.82);z-index:999;display:none;align-items:center;justify-content:center;padding:24px}
@@ -367,7 +428,8 @@ details.subfold summary{cursor:pointer;font-size:12px;font-weight:700;color:#6d4
 .lt-modal-close{border:1px solid #6b6456;background:#3a352d;color:#fff;border-radius:6px;padding:3px 10px;cursor:pointer;font-size:12px}
 
 @media(max-width:1280px){
-  .lt-ex-gallery,.lt-dual-grid,.scene-slot-grid{grid-template-columns:1fr}
+  .lt-ex-gallery,.lt-dual-grid,.scene-slot-grid,.roi-grid,.g-hero-grid,.bm-diff-list{grid-template-columns:1fr}
+  .g-chain,.bm-grid{grid-template-columns:repeat(2,1fr)}
   .lt-metrics-strip{grid-template-columns:repeat(3,1fr)}
   .lt-field-grid{grid-template-columns:repeat(2,1fr)}
 }
@@ -382,8 +444,8 @@ details.subfold summary{cursor:pointer;font-size:12px;font-weight:700;color:#6d4
     <div class="brand"><i></i>抖音直播复盘系统 · 话术与情绪一体工作台</div>
   </div>
   <div class="h-right">
-    <span class="tg y">34 场样本库</span>
-    <span class="tg b" style="cursor:pointer" onclick="switchToKB()">📚 知识库看板</span>
+    <span class="tg y">34 场样本库（31建模+3验证）</span>
+    <span class="tg b" style="cursor:pointer" onclick="switchToKB('causal')">📚 统一复盘知识库</span>
     <a class="tg g" href="upload.html" target="_blank" style="cursor:pointer;font-weight:600">📤 上传素材</a>
   </div>
 </div>
@@ -395,14 +457,11 @@ details.subfold summary{cursor:pointer;font-size:12px;font-weight:700;color:#6d4
       <button class="sb-nav-btn active" id="navOverview" onclick="switchToOverview()">
         <span>🏠 总览与核心功能</span><span class="sb-cnt">首页</span>
       </button>
-      <button class="sb-nav-btn kb" id="navKB" onclick="switchToKB()">
-        <span>📚 知识库与评价看板</span><span class="sb-cnt">12+6项</span>
+      <button class="sb-nav-btn kb" id="navKB" onclick="switchToKB('causal')">
+        <span>📚 统一复盘知识库</span><span class="sb-cnt">因果网·34场</span>
       </button>
       <button class="sb-nav-btn reg" id="navReg" onclick="switchToRegression()">
         <span>🧠 多模态情绪回归洞察</span><span class="sb-cnt">43维</span>
-      </button>
-      <button class="sb-nav-btn lt" id="navLighting" onclick="switchToLighting()">
-        <span>💡 打光知识库与验证</span><span class="sb-cnt">6维+34场</span>
       </button>
     </div>
 
@@ -547,16 +606,16 @@ function setActiveView(v) {
   activeView = v;
   const vid = document.getElementById("vid");
   if (v !== "session" && vid) try { vid.pause(); } catch(e){}
-  document.getElementById("viewOverview").classList.toggle("active", v === "overview");
-  document.getElementById("viewKB").classList.toggle("active", v === "kb");
-  document.getElementById("viewRegression").classList.toggle("active", v === "regression");
-  document.getElementById("viewLighting").classList.toggle("active", v === "lighting");
-  document.getElementById("viewSession").classList.toggle("active", v === "session");
+  document.getElementById("viewOverview")?.classList.toggle("active", v === "overview");
+  document.getElementById("viewKB")?.classList.toggle("active", v === "kb");
+  document.getElementById("viewRegression")?.classList.toggle("active", v === "regression");
+  document.getElementById("viewLighting")?.classList.toggle("active", v === "lighting");
+  document.getElementById("viewSession")?.classList.toggle("active", v === "session");
 
-  document.getElementById("navOverview").classList.toggle("active", v === "overview");
-  document.getElementById("navKB").classList.toggle("active", v === "kb");
-  document.getElementById("navReg").classList.toggle("active", v === "regression");
-  document.getElementById("navLighting").classList.toggle("active", v === "lighting");
+  document.getElementById("navOverview")?.classList.toggle("active", v === "overview");
+  document.getElementById("navKB")?.classList.toggle("active", v === "kb" || v === "lighting");
+  document.getElementById("navReg")?.classList.toggle("active", v === "regression");
+  document.getElementById("navLighting")?.classList.toggle("active", v === "lighting");
   renderSidebarList();
 }
 
@@ -756,14 +815,146 @@ function renderOvTable() {
 }
 
 // =========================================================================
-// 3. 视图 B：知识库与评价详细看板（12 锚点好中差标准 + 为什么有效 + 31 场真实案例跳播）
+// 3. 视图 B：统一复盘知识库（一张因果网 × ROI 诊断优先级 × 同类型标杆体系）
 // =========================================================================
-function switchToKB() {
+const BENCHMARK_TIERS = [
+  {
+    key: "T4", label: "T4 超大场（在线 ≥1000）", sid: "31", name: "刘媛媛·1121钙尔奇",
+    scene_tag: "现代白棚 · 达人专场", color: "#7b6c9c",
+    metrics: { online: 6606, opm: 17.16, gap: 0, bg_lum: 188.2, bg_sat: 13.7, face_lum: 185.2, contrast: 1.97, deep_pitch: 50.2, idle: 12.5, addr: 1.78, face_rate: 91.4, smile: 0.066 },
+    why: "超大场唯一同时满足「零空窗 + 17.2单/分 + 光学绿标杆」的六边形样本，适合大场/达人场对标。"
+  },
+  {
+    key: "T3", label: "T3 品牌大场（在线 300–999）", sid: "28", name: "OXYENERGY 氧气能量",
+    scene_tag: "现代浅暖白棚 · 品牌大场", color: "#2e8b7a",
+    metrics: { online: 734, opm: 16.64, gap: 0, bg_lum: 224.8, bg_sat: 7.5, face_lum: 190.0, contrast: 1.90, deep_pitch: 42.1, idle: 15.3, addr: 0.80, face_rate: 96.3, smile: 0.064 },
+    why: "品牌自播大场天花板：极净低饱和背景(7.5) + 高纯肤亮(190) + 零空窗 16.6 单/分。"
+  },
+  {
+    key: "T2", label: "T2 成长中场（在线 100–299）", sid: "23", name: "诺特兰德·1114主播2",
+    scene_tag: "暖白标准棚 · 品牌日播", color: "#a8792a",
+    metrics: { online: 101, opm: 7.62, gap: 0, bg_lum: 211.2, bg_sat: 15.0, face_lum: 176.1, contrast: 1.77, deep_pitch: 42.5, idle: 9.9, addr: 1.27, face_rate: 91.4, smile: 0.172 },
+    why: "中场最均衡标杆：光比柔和(1.77)、话术锚点扎实(83.7)、称呼 1.27/百字、零空窗 7.6 单/分。"
+  },
+  {
+    key: "T1", label: "T1 起步小场（在线 <100）", sid: "27", name: "CPTKING 赛霸·1115",
+    scene_tag: "简洁白棚 · 高效小房间", color: "#4c6b8a",
+    metrics: { online: 83, opm: 6.16, gap: 0, bg_lum: 225.8, bg_sat: 9.4, face_lum: 167.7, contrast: 1.95, deep_pitch: 58.9, idle: 1.5, addr: 3.06, face_rate: 99.1, smile: 0.125 },
+    why: "小场零空窗铁证：不靠大流量，靠高净背景(225.8) + 58.9% 深度塑品 + 3.06/百字高频称呼打出 6.2 单/分。"
+  }
+];
+
+function resolveSessionBenchmark(m, lt) {
+  const tl = String(m.tier_label || "");
+  let key = "T1";
+  if (tl.includes("T4") || (m.median_online != null && m.median_online >= 1000)) key = "T4";
+  else if (tl.includes("T3") || (m.median_online != null && m.median_online >= 300)) key = "T3";
+  else if (tl.includes("T2") || (m.median_online != null && m.median_online >= 100)) key = "T2";
+  const bm = BENCHMARK_TIERS.find(x => x.key === key) || BENCHMARK_TIERS[3];
+  const bg = lt ? String(lt.bg_type || "") : "";
+  const isRedOrDark = bg === "red_wall" || bg === "red_studio" || bg === "dark_expo" || bg === "blue_led" || bg === "blue_brand";
+  const sceneNote = bg.includes("red") ? "高饱和红墙棚 → 对标同体量浅色标杆"
+    : (isRedOrDark ? "深色/高饱和背景棚 → 对标同体量浅色标杆" : "常规/浅色棚 → 同体量标杆直比");
+  return { bm, isSelf: m.id === bm.sid, isRedOrDark, sceneNote };
+}
+
+function computeBenchmarkDiffTop3(D, lt, bm) {
+  const m = D.meta || {};
+  const pm = lt ? (lt.pixel_metrics || {}) : null;
+  const B = bm.metrics;
+  const anchors = D.anchors || [];
+  const missA = anchors.filter(a => a.tier === "无");
+  const diffs = [];
+
+  // 1) 场景与打光差距（P0 权重最高）
+  if (pm) {
+    if (pm.bg_sat > B.bg_sat + 15) {
+      diffs.push({
+        prio: 95 + Math.min(20, pm.bg_sat - B.bg_sat), dim: "B · 场景背景", tab: "scene", sev: "sev-hi",
+        title: "先降背景饱和度（去红墙/大贴片）",
+        cmp: `本场 ${pm.bg_sat} vs 标杆 ${B.bg_sat}`,
+        act: `同体量标杆背景饱和度仅 ${B.bg_sat}，优先撤除高饱和红墙/花哨背景或缩减贴片面积。`
+      });
+    }
+    if (pm.bg_lum < B.bg_lum - 30) {
+      diffs.push({
+        prio: 90 + Math.min(20, (B.bg_lum - pm.bg_lum) / 3), dim: "B · 背景亮度", tab: "scene", sev: pm.bg_lum < 125 ? "sev-hi" : "sev-md",
+        title: "拉高背景环境补光",
+        cmp: `本场 ${pm.bg_lum} vs 标杆 ${B.bg_lum}`,
+        act: `背景比标杆暗 ${Math.round(B.bg_lum - pm.bg_lum)} 档，开足背景泛光灯消除“暗棚冷场感”。`
+      });
+    }
+    if (pm.face_lum < B.face_lum - 18) {
+      diffs.push({
+        prio: 88 + Math.min(18, (B.face_lum - pm.face_lum) / 2), dim: "B · 主播面光", tab: "scene", sev: pm.face_lum < 148 ? "sev-hi" : "sev-md",
+        title: "前移柔光主灯提亮纯肤",
+        cmp: `本场 ${pm.face_lum} vs 标杆 ${B.face_lum}`,
+        act: `人脸纯肤亮度低于标杆，将柔光主灯调至正前上方 30–45° 补亮面部。`
+      });
+    }
+  }
+
+  // 2) 话术锚点与结构差距（P1）
+  if (missA.length >= 2) {
+    diffs.push({
+      prio: 84 + missA.length * 3, dim: "C · 话术锚点", tab: "talk", sev: missA.length >= 3 ? "sev-hi" : "sev-md",
+      title: `开播前补齐 ${missA.length} 项漏讲锚点`,
+      cmp: `漏讲 ${missA.length}/12 项`,
+      act: `优先补进手卡：${missA.slice(0, 3).map(a => a.name).join("、")}，开播前 10 分钟过一遍。`
+    });
+  }
+  if (m.deep_pitch_pct != null && m.deep_pitch_pct < Math.min(35, B.deep_pitch - 10)) {
+    diffs.push({
+      prio: 82 + Math.min(15, B.deep_pitch - m.deep_pitch_pct), dim: "C · 塑品密度", tab: "talk", sev: m.deep_pitch_pct < 25 ? "sev-hi" : "sev-md",
+      title: "拉高深度塑品占比、压低无效空转",
+      cmp: `本场 ${fmtV(m.deep_pitch_pct,0,'%')} vs 标杆 ${Math.round(B.deep_pitch)}%`,
+      act: `标杆深度塑品达 ${Math.round(B.deep_pitch)}%（空转仅 ${Math.round(B.idle)}%），答疑后需立刻带回卖点收口。`
+    });
+  }
+
+  // 3) 情绪与互动差距（P2）
+  if (m.addr_per100 != null && m.addr_per100 < Math.max(0.7, B.addr * 0.6)) {
+    diffs.push({
+      prio: 76 + Math.min(12, (B.addr - m.addr_per100) * 6), dim: "D · 定向称呼", tab: "emo", sev: "sev-md",
+      title: "拉高人群定向称呼密度",
+      cmp: `本场 ${fmtV(m.addr_per100,2)} vs 标杆 ${B.addr}/百字`,
+      act: `在每轮开场与进场高峰高频喊目标人群专属称呼，锁住新进流量停留。`
+    });
+  }
+  if (m.face_rate != null && m.face_rate * 100 < B.face_rate - 8) {
+    diffs.push({
+      prio: 75 + Math.min(12, B.face_rate - m.face_rate * 100), dim: "D · 主播出镜", tab: "emo", sev: "sev-md",
+      title: "守住主脸出镜率（防长切屏）",
+      cmp: `本场 ${Math.round(m.face_rate*100)}% vs 标杆 ${Math.round(B.face_rate)}%`,
+      act: `切商品详情或手部演示改用画中画/半身侧指，避免超过 15 秒无主播人脸。`
+    });
+  }
+
+  diffs.sort((a, b) => b.prio - a.prio);
+  const top3 = diffs.slice(0, 3);
+  while (top3.length < 3) {
+    const idx = top3.length;
+    if (idx === 0) top3.push({ dim: "全局达标", tab: "scene", sev: "sev-ok", title: "核心维度已追平同体量标杆", cmp: `对比 ${bm.sid} ${bm.name}`, act: "场景、话术与情绪均无明显短板，保持现有节奏并重点放大高峰段促单承接。" });
+    else if (idx === 1) top3.push({ dim: "C · 节奏进阶", tab: "talk", sev: "sev-ok", title: "复用高峰段话术模板", cmp: `单/分 ${fmtV(m.orders_pm,1)} vs 标杆 ${B.opm}`, act: "将本场成交高峰段的卖点顺序与逼单话术固化到每轮第 1–2 分钟。" });
+    else top3.push({ dim: "D · 情绪进阶", tab: "emo", sev: "sev-ok", title: "拉开塑品与促单声学落差", cmp: `标杆零空窗参考`, act: "塑品段压慢语速重读数字，报价前留 0.8 秒停顿增强转化张力。" });
+  }
+  return top3;
+}
+
+let kbMainTab = "causal"; // causal | lighting | talk | emo
+
+function switchToKB(tab) {
+  if (tab) kbMainTab = tab;
   setActiveView("kb");
   renderKBPage();
 }
 
 function renderKBPage() {
+  const totalN = OV.total_sessions || 34;
+  const modelN = 31;
+  const valN = Math.max(0, totalN - modelN);
+  const sampleBadge = valN > 0 ? `全库 ${totalN} 场（${modelN} 场实证建模 + ${valN} 场外推验证）` : `全库 ${totalN} 场实证`;
+
   const anchors = KB.anchors_12.filter(a => kbBoardFilter === "ALL" || a.board === kbBoardFilter);
   const specs = KB.spec_v01.filter(it =>
     (kbSpecBlock === "ALL" || it.block === kbSpecBlock) &&
@@ -773,7 +964,7 @@ function renderKBPage() {
 
   const anchorCardsHtml = anchors.map(a => {
     const cmpText = (a.good_opm_avg != null && a.other_opm_avg != null)
-      ? `31 场实测：良好组均 <b>${a.good_opm_avg} 单/分</b>（空窗率 ${a.good_gap_avg ?? '—'}%） vs 未达良好组 <b>${a.other_opm_avg} 单/分</b>（空窗率 ${a.other_gap_avg ?? '—'}%）`
+      ? `${modelN} 场建模实测：良好组均 <b>${a.good_opm_avg} 单/分</b>（空窗率 ${a.good_gap_avg ?? '—'}%） vs 未达良好组 <b>${a.other_opm_avg} 单/分</b>（空窗率 ${a.other_gap_avg ?? '—'}%）`
       : "";
     const exHtml = (a.examples || []).map(ex => `
       <div class="kb-ex-row">
@@ -799,7 +990,7 @@ function renderKBPage() {
             <span class="tg b">${esc(a.emp_tag)}</span>
           </div>
           <div class="mut">
-            31 场分布：<b style="color:#426427">良好 ${a.good_cnt}</b> / <b style="color:#9a6320">及格 ${a.mid_cnt}</b> / <b style="color:#a84630">漏讲 ${a.miss_cnt}</b> · ${esc(a.kb_ref)}
+            建模分布：<b style="color:#426427">良好 ${a.good_cnt}</b> / <b style="color:#9a6320">及格 ${a.mid_cnt}</b> / <b style="color:#a84630">漏讲 ${a.miss_cnt}</b> · ${esc(a.kb_ref)}
           </div>
         </div>
 
@@ -813,7 +1004,7 @@ function renderKBPage() {
           <b>为什么有效：</b>${esc(a.why)}${cmpText ? `<div style="margin-top:3px;color:#3c5874">📊 ${cmpText}</div>` : ""}
         </div>
 
-        <div style="font-size:12px;font-weight:700;color:#426427;margin-bottom:5px">🎯 真实有效案例（来自 31 场高成交实测）：</div>
+        <div style="font-size:12px;font-weight:700;color:#426427;margin-bottom:5px">🎯 真实有效案例（来自全库高成交实测）：</div>
         <div class="kb-ex-list">${exHtml}</div>
 
         <div class="kb-fix">
@@ -852,97 +1043,263 @@ function renderKBPage() {
     <td class="l" style="white-space:normal;font-size:11.6px;color:#4a4335">${esc(p.reason)}</td>
   </tr>`).join("");
 
-  document.getElementById("kbContent").innerHTML = `
-    <h1>知识库与评价标准看板</h1>
-    <div class="sub">
-      <span class="badge" style="background:#3c5874">话术 12 核心锚点 + 情绪 6 实证维度 + 官方 50 条评价总表</span>
-      <span class="tg g">所有评判标准均附带「好 / 及格 / 差」分界、实证依据与 31 场真实可跳播案例</span>
-    </div>
+  // 统一因果网四段卡片（将打光 B3-3 显式挂载进 B 段，话术挂 C 段，情绪与成交挂 D 段）
+  const stageActions = {
+    "A": { btn: "看 34 场分级总览 →", act: "switchToOverview()", col: "#7b6c9c" },
+    "B": { btn: "进入 B·场景与打光 (6维) →", act: "switchToKB('lighting')", col: "#2e8b7a" },
+    "C": { btn: "进入 C·话术锚点 (12项) →", act: "switchToKB('talk')", col: "#a8792a" },
+    "D": { btn: "进入 D·情绪与表现 (6维) →", act: "switchToKB('emo')", col: "#4c6b8a" }
+  };
 
-    <div class="grid4" style="margin-bottom:13px">
-      <div class="kpi-card"><b>4 段因果链</b><span>等级 → 人货场 → 话术四问 → 空窗表现</span></div>
-      <div class="kpi-card"><b style="color:#567a38">12 核心锚点</b><span>22 项经 31 场实证精简收敛</span></div>
-      <div class="kpi-card"><b style="color:#4c6b8a">6 情绪信号</b><span>称呼/对话感/表情已验证压低空窗</span></div>
-      <div class="kpi-card"><b>50 条标准</b><span>已定 ${statusCnts['已定']||0} · 待校准 ${statusCnts['待校准']||0} · 待定 ${statusCnts['待定']||0}</span></div>
-    </div>
+  let bodyHtml = "";
+  if (kbMainTab === "causal") {
+    bodyHtml = `
+      <div class="grid4" style="margin-bottom:13px">
+        <div class="kpi-card"><b>一张因果网</b><span>A等级 → B人货场[含打光] → C话术 → D情绪成交</span></div>
+        <div class="kpi-card"><b style="color:#2e8b7a">B·打光 6 维</b><span>背亮(p=0.010)·背饱(p=0.007)·纯肤亮(p=0.022)</span></div>
+        <div class="kpi-card"><b style="color:#a8792a">C·话术 12 锚点</b><span>22 项经实证收敛 · 漏讲即给补救原话</span></div>
+        <div class="kpi-card"><b style="color:#4c6b8a">D·情绪 6 信号</b><span>称呼/对话感/微笑协同压低空窗率</span></div>
+      </div>
 
-    <!-- 一、四段因果链 -->
-    <div class="panel">
-      <h2>一、知识库顶层框架：四段因果链</h2>
-      <div class="chain-grid" style="margin-bottom:0">${KB.four_stages.map(st => `
-        <div class="chain-card">
-          <div class="chain-step"><span>${esc(st.step)} 体系 ${esc(st.code)}</span><span class="tg y">${esc(st.status)}</span></div>
-          <div class="chain-name">${esc(st.name)}</div>
-          <div class="chain-q">${esc(st.question)}</div>
-          <div class="mut" style="line-height:1.55">${esc(st.desc)}</div>
+      <!-- 一、统一顶层框架：一张因果网 -->
+      <div class="panel">
+        <h2>
+          <span>一、知识库统一架构：一张因果网（话术 / 情绪 / 打光是同一场直播的三个切片）</span>
+          <span class="tg b">点击任意环节卡片直达对应细则</span>
+        </h2>
+        <div class="chain-grid" style="margin-bottom:0">${KB.four_stages.map(st => {
+          const sa = stageActions[st.code] || { btn: "查看明细 →", act: "switchToKB('talk')", col: "#a8792a" };
+          const extraDesc = st.code === "B" ? "（含 B3-3 场景打光与曝光 6 维物理体检，不另起平行体系）" : "";
+          return `
+            <div class="chain-card" style="border-left-color:${sa.col};cursor:pointer;display:flex;flex-direction:column;justify-content:space-between;gap:6px" onclick="${sa.act}">
+              <div>
+                <div class="chain-step" style="color:${sa.col}"><span>${esc(st.step)} 体系 ${esc(st.code)}</span><span class="tg y">${esc(st.status)}</span></div>
+                <div class="chain-name">${esc(st.name)}</div>
+                <div class="chain-q">${esc(st.question)}</div>
+                <div class="mut" style="line-height:1.55">${esc(st.desc)}${extraDesc}</div>
+              </div>
+              <div style="padding-top:6px;border-top:1px dashed #ebe4d5;font-size:11.4px;font-weight:700;color:${sa.col}">${sa.btn}</div>
+            </div>
+          `;
+        }).join("")}</div>
+      </div>
+
+      <!-- 二、跨维杠杆排序：投入产出比（ROI）诊断优先级矩阵 -->
+      <div class="panel">
+        <h2>
+          <span>二、跨维杠杆排序：投入产出比（ROI）诊断优先级矩阵</span>
+          <span class="tg g">回答业务核心问题：“空窗率高，到底先改什么？”</span>
+        </h2>
+        <div class="mut" style="margin-bottom:6px">按<b>「改造成本最低 × 见效最快 × 34 场实证杠杆最强」</b>排序，将打光、话术、情绪打通为三档落地节奏：</div>
+        <div class="roi-grid">
+          <div class="roi-card p0">
+            <div class="roi-hd">
+              <h3>🟢 P0 · 当天 0 成本立改</h3>
+              <span class="badge" style="background:#2e8b7a">B3-3 场景与打光</span>
+            </div>
+            <div class="roi-meta">
+              <span class="tg g">见效：开播当天</span>
+              <span class="tg b">实证：背饱 p=0.007 · 背亮 p=0.010 · 纯肤亮 p=0.022</span>
+            </div>
+            <ul class="roi-list">
+              <li><b>降背景饱和度（≤26）</b>：撤掉高饱和大红墙/大面积杂乱贴片，换成浅米/纯白简洁背景。</li>
+              <li><b>拉高背景与纯肤亮度（≥170）</b>：开足背景补光灯 + 柔光主灯正前上方 30–45° 打亮脸部，避免灰暗冷场。</li>
+              <li><b>压住主光硬比（≤1.85）</b>：加柔光箱或反光板，消除阴阳脸与油光高光溢出。</li>
+            </ul>
+            <div class="roi-ft">
+              <span>硬件 0 新增，调灯/换布 15 分钟生效</span>
+              <button class="btn grn" onclick="switchToKB('lighting')">查看 6 维实景图 →</button>
+            </div>
+          </div>
+
+          <div class="roi-card p1">
+            <div class="roi-hd">
+              <h3>🟡 P1 · 开播前 10 分钟补齐</h3>
+              <span class="badge" style="background:#a8792a">C 话术 12 核心锚点</span>
+            </div>
+            <div class="roi-meta">
+              <span class="tg y">见效：下一场立刻</span>
+              <span class="tg b">实证：深度塑品 r单=+0.34 · 压空窗 r=-0.28</span>
+            </div>
+            <ul class="roi-list">
+              <li><b>补齐本场漏讲锚点</b>：直接抄用单场「开播前 4 句话」，把漏讲的痛点可视化/成分证据/价格对比补进话术单。</li>
+              <li><b>守住结构比例</b>：深度塑品 + 留人唤需保持 ≥ 25%，答疑/过渡空转压在 &lt; 32% 并顺手带回链接收口。</li>
+              <li><b>KT 板同步外化</b>：把核心成分数字、机制对比、适用人群做成 1–2 块手卡，边说边指。</li>
+            </ul>
+            <div class="roi-ft">
+              <span>运营/主播开播前过一遍手卡即可补漏</span>
+              <button class="btn on" onclick="switchToKB('talk')">查看 12 锚点细则 →</button>
+            </div>
+          </div>
+
+          <div class="roi-card p2">
+            <div class="roi-hd">
+              <h3>🔵 P2 · 中期持续训练项</h3>
+              <span class="badge" style="background:#4c6b8a">D 情绪与主播表现</span>
+            </div>
+            <div class="roi-meta">
+              <span class="tg b">见效：1–2 周复盘训练</span>
+              <span class="tg b">实证：称呼/对话感/微笑显著压低空窗</span>
+            </div>
+            <ul class="roi-list">
+              <li><b>拉高定向称呼与对话感</b>：人群专属称呼 ≥ 1.1 次/百字，用“姐妹/宝子/阿姨”锁住进场流量。</li>
+              <li><b>稳住出镜与微笑基线</b>：主脸出镜率 ≥ 80%（避免超过 15 秒切屏无脸），保持自然杜兴真笑。</li>
+              <li><b>拉开段落声学落差</b>：塑品段压慢语速重读数字，促单段提能量拉高亢，提问/报价后留 0.8 秒停顿。</li>
+            </ul>
+            <div class="roi-ft">
+              <span>配合单场 6 张抓拍与三轮曲线逐场精进</span>
+              <button class="btn blu" onclick="switchToKB('emo')">查看 6 维情绪标准 →</button>
+            </div>
+          </div>
         </div>
-      `).join("")}</div>
-    </div>
-
-    <!-- 二、12 项核心话术锚点详细看板 -->
-    <div class="panel">
-      <h2>
-        <span>二、12 项核心话术指标详解（好 / 差标准 · 为什么有效 · 31 场真实案例）</span>
-        <span class="tabs">
-          ${[["ALL","全部 12 项"],["留人唤需","一、留人唤需 (3)"],["深度塑品","二、深度塑品 (3)"],["开价促单","三、开价促单 (3)"],["互动答疑","四、互动答疑 (3)"]].map(([k,l]) =>
-            `<button class="${kbBoardFilter===k?'on':''}" onclick="kbBoardFilter='${k}';renderKBPage()">${l}</button>`
-          ).join("")}
-        </span>
-      </h2>
-      ${anchorCardsHtml}
-    </div>
-
-    <!-- 三、情绪与多模态核心评价维度 -->
-    <div class="panel">
-      <h2>三、情绪与主播表现核心维度标准（6 项）</h2>
-      ${emoCardsHtml}
-    </div>
-
-    <!-- 四、实证精简审计（22→12） -->
-    <div class="panel">
-      <h2>四、31 场实证精简记录（为什么从 22 项收敛为 12 项？）</h2>
-      <div class="tbl-wrap">
-        <table class="tbl">
-          <thead><tr><th class="l" style="width:82px">调整动作</th><th class="l" style="width:240px">涉及指标</th><th class="l">知识库根基与 31 场实证依据</th></tr></thead>
-          <tbody>${pruneRows}</tbody>
-        </table>
       </div>
+
+      <!-- 三、同类型标杆体系（先定标杆，再对照；对比优先，慎给绝对分） -->
+      <div class="panel">
+        <h2>
+          <span>三、同类型标杆体系（对比优先，慎给绝对分 · 先定标杆再看差距）</span>
+          <span class="tg g">大场不压小场 · 红墙对标同体量浅棚 · 只回答“差在哪 3 个动作”</span>
+        </h2>
+        <div class="mut" style="margin-bottom:6px">基于全库 34 场实测，按房间体量各选出 1 场同时满足<b>「0% 零空窗 + 高单/分 + 光学绿标杆」</b>的客观标杆场（点击任意标杆卡可直达原片复盘）：</div>
+        <div class="bm-grid">
+          ${BENCHMARK_TIERS.map(b => `
+            <div class="bm-card" style="border-top-color:${b.color}" onclick="switchToSession('${b.sid}', null, 'global')">
+              <div class="bm-card-hd">
+                <span style="color:${b.color}">${esc(b.label)}</span>
+                <span class="tg g">0% 零空窗</span>
+              </div>
+              <div class="bm-card-nm">${esc(b.sid)} · ${esc(b.name)}</div>
+              <div class="mut">${esc(b.scene_tag)}</div>
+              <div class="bm-kv">
+                <b>经营：</b>${b.metrics.opm} 单/分 · 均在线 ${b.metrics.online}<br>
+                <b>光学：</b>背亮 ${b.metrics.bg_lum} · 饱和 ${b.metrics.bg_sat} · 纯肤 ${b.metrics.face_lum}<br>
+                <b>话术/情绪：</b>塑品 ${b.metrics.deep_pitch}% · 称呼 ${b.metrics.addr}/百字
+              </div>
+              <div class="mut" style="padding-top:5px;border-top:1px dashed #e9e2d2;line-height:1.48">${esc(b.why)}</div>
+            </div>
+          `).join("")}
+        </div>
+      </div>
+
+      <!-- 四、口径与演进说明（消除 31 vs 34 场疑虑） -->
+      <div class="panel">
+        <h2>四、样本口径与准入机制说明（为什么既有 31 场又有 34 场？）</h2>
+        <div class="grid3">
+          <div class="box" style="border-left:3.5px solid #3c5874">
+            <h4>① 31 场实证建模集</h4>
+            <p>所有统计相关性（偏相关 r / p 值）、话术 22→12 精简、打光 6 维阈值均在首批 <b>31 场</b>完整经营样本上控制房间规模严格回归得出。</p>
+          </div>
+          <div class="box" style="border-left:3.5px solid #2e8b7a">
+            <h4>② +3 场外推验证集 = 全库 34 场</h4>
+            <p>新增 <b>彩虹夫妇·万益蓝 / 任真姐·PINSET / 东方甄选·辅酶Q10</b> 3 场最新大牌样本，直接跑通全维与打光体检，验证标准跨品类/跨体量有效。</p>
+          </div>
+          <div class="box" style="border-left:3.5px solid #a8792a">
+            <h4>③ 50 条标准分层准入</h4>
+            <p>总表当前 <b>已定 ${statusCnts['已定']||0} 条</b>（进入自动诊断）· <b>待校准 ${statusCnts['待校准']||0} 条</b>（需过 70% 真值门禁）· <b>待定 ${statusCnts['待定']||0} 条</b>（线索观察）。</p>
+          </div>
+        </div>
+      </div>
+    `;
+  } else if (kbMainTab === "lighting") {
+    bodyHtml = `<div id="kbLightSlot"></div>`;
+  } else if (kbMainTab === "talk") {
+    bodyHtml = `
+      <div class="panel">
+        <h2>
+          <span>C · 12 项核心话术锚点详解（好 / 差标准 · 为什么有效 · 全库真实案例跳播）</span>
+          <span class="tabs">
+            ${[["ALL","全部 12 项"],["留人唤需","一、留人唤需 (3)"],["深度塑品","二、深度塑品 (3)"],["开价促单","三、开价促单 (3)"],["互动答疑","四、互动答疑 (3)"]].map(([k,l]) =>
+              `<button class="${kbBoardFilter===k?'on':''}" onclick="kbBoardFilter='${k}';renderKBPage()">${l}</button>`
+            ).join("")}
+          </span>
+        </h2>
+        ${anchorCardsHtml}
+      </div>
+
+      <div class="panel">
+        <h2>实证精简审计记录（为什么从 22 项收敛为 12 项？）</h2>
+        <div class="tbl-wrap">
+          <table class="tbl">
+            <thead><tr><th class="l" style="width:82px">调整动作</th><th class="l" style="width:240px">涉及指标</th><th class="l">知识库根基与 31 场建模实证依据</th></tr></thead>
+            <tbody>${pruneRows}</tbody>
+          </table>
+        </div>
+      </div>
+    `;
+  } else if (kbMainTab === "emo") {
+    bodyHtml = `
+      <div class="panel">
+        <h2>
+          <span>D · 情绪与主播表现核心维度标准（6 项）</span>
+          <button class="btn blu" onclick="switchToRegression()">查看 43 维多模态回归森林图 →</button>
+        </h2>
+        ${emoCardsHtml}
+      </div>
+
+      <div class="panel">
+        <h2>
+          <span>官方评价标准总表（50 条 · A/B/C/D 全覆盖）</span>
+          <span class="tabs">
+            ${[["ALL","全部"],["A","A 等级"],["B","B 人货场"],["C","C 话术"],["D","D 表现"]].map(([k,l]) =>
+              `<button class="${kbSpecBlock===k?'on':''}" onclick="kbSpecBlock='${k}';renderKBPage()">${l}</button>`
+            ).join("")}
+            <span style="margin:0 4px;color:var(--line)">|</span>
+            ${[["ALL","全部状态"],["已定","已定"],["待校准","待校准"],["待定","待定"]].map(([k,l]) =>
+              `<button class="${kbSpecStatus===k?'on':''}" onclick="kbSpecStatus='${k}';renderKBPage()">${l}</button>`
+            ).join("")}
+          </span>
+        </h2>
+        <div class="tbl-wrap" style="max-height:480px;overflow-y:auto">
+          <table class="tbl">
+            <thead><tr><th class="l">编号</th><th class="l">要素名称</th><th class="l">状态</th><th class="l">观察判据</th><th class="l">60 分（有没有）</th><th class="l">80 分（起没起作用）</th></tr></thead>
+            <tbody>
+              ${specs.map(it => {
+                const cls = it.status === "已定" ? "g" : (it.status === "待校准" ? "y" : "");
+                return `<tr>
+                  <td class="l"><b>${esc(it.id)}</b></td>
+                  <td class="l"><b>${esc(it.name)}</b></td>
+                  <td class="l"><span class="tg ${cls}">${esc(it.status)}</span></td>
+                  <td class="l" style="white-space:normal">${esc(it.criterion)}</td>
+                  <td class="l" style="white-space:normal;color:#5b564a">${esc(it.s60)}</td>
+                  <td class="l" style="white-space:normal;color:#426427">${esc(it.s80)}</td>
+                </tr>`;
+              }).join("")}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    `;
+  }
+
+  document.getElementById("kbContent").innerHTML = `
+    <h1>统一复盘知识库 · 一张因果网</h1>
+    <div class="sub">
+      <span class="badge" style="background:#3c5874">${sampleBadge}</span>
+      <span class="tg g">A 等级 → B 场景打光(6维) → C 话术锚点(12项) → D 情绪表现(6维)</span>
+      <span class="tg y">所有维度统一挂载，按投入产出比（ROI）排序落地</span>
     </div>
 
-    <!-- 五、官方 50 条评价标准总表 -->
-    <div class="panel">
-      <h2>
-        <span>五、评价标准总表（50 条）</span>
-        <span class="tabs">
-          ${[["ALL","全部"],["A","A 等级"],["B","B 人货场"],["C","C 话术"],["D","D 表现"]].map(([k,l]) =>
-            `<button class="${kbSpecBlock===k?'on':''}" onclick="kbSpecBlock='${k}';renderKBPage()">${l}</button>`
-          ).join("")}
-          <span style="margin:0 4px;color:var(--line)">|</span>
-          ${[["ALL","全部状态"],["已定","已定"],["待校准","待校准"],["待定","待定"]].map(([k,l]) =>
-            `<button class="${kbSpecStatus===k?'on':''}" onclick="kbSpecStatus='${k}';renderKBPage()">${l}</button>`
-          ).join("")}
-        </span>
-      </h2>
-      <div class="tbl-wrap" style="max-height:460px;overflow-y:auto">
-        <table class="tbl">
-          <thead><tr><th class="l">编号</th><th class="l">要素名称</th><th class="l">状态</th><th class="l">观察判据</th><th class="l">60 分（有没有）</th><th class="l">80 分（起没起作用）</th></tr></thead>
-          <tbody>
-            ${specs.map(it => {
-              const cls = it.status === "已定" ? "g" : (it.status === "待校准" ? "y" : "");
-              return `<tr>
-                <td class="l"><b>${esc(it.id)}</b></td>
-                <td class="l"><b>${esc(it.name)}</b></td>
-                <td class="l"><span class="tg ${cls}">${esc(it.status)}</span></td>
-                <td class="l" style="white-space:normal">${esc(it.criterion)}</td>
-                <td class="l" style="white-space:normal;color:#5b564a">${esc(it.s60)}</td>
-                <td class="l" style="white-space:normal;color:#426427">${esc(it.s80)}</td>
-              </tr>`;
-            }).join("")}
-          </tbody>
-        </table>
-      </div>
+    <div class="kb-subtabs">
+      <button class="kb-subtab ${kbMainTab==='causal'?'on':''}" onclick="switchToKB('causal')">
+        <span>🧭 因果总纲 &amp; ROI 优先级</span>
+      </button>
+      <button class="kb-subtab t-lt ${kbMainTab==='lighting'?'on':''}" onclick="switchToKB('lighting')">
+        <span>🎬 B · 场景与打光（6维）</span>
+      </button>
+      <button class="kb-subtab t-talk ${kbMainTab==='talk'?'on':''}" onclick="switchToKB('talk')">
+        <span>💬 C · 话术锚点（12项）</span>
+      </button>
+      <button class="kb-subtab t-emo ${kbMainTab==='emo'?'on':''}" onclick="switchToKB('emo')">
+        <span>🎭 D · 情绪表现 &amp; 50条总表</span>
+      </button>
     </div>
+
+    ${bodyHtml}
   `;
+
+  if (kbMainTab === "lighting") {
+    renderLightingPage("kbLightSlot");
+  }
 }
 
 // =========================================================================
@@ -1205,10 +1562,10 @@ function buildAdvices(s) {
   return adv.slice(0, 5);
 }
 
-let currentSessMainTab = "talk"; // talk | emo | scene
+let currentSessMainTab = "global"; // global | talk | emo | scene
 function switchToSession(sid, jumpSec, defaultTab) {
   currentSessId = sid;
-  currentSessMainTab = defaultTab || "talk";
+  currentSessMainTab = defaultTab || "global";
   gapJumpIdx = 0; peakJumpIdx = 0;
   setActiveView("session");
   const activeItem = document.querySelector(`.sb-item[data-id="${sid}"]`);
@@ -1574,17 +1931,25 @@ function renderSessionPage(D, initTab) {
       </div>
     </div>
 
-    <!-- 单场核心三页切换栏：话术 / 情绪 / 场景 -->
+    <!-- 单场核心四页切换栏：全局诊断 / 话术 / 情绪 / 场景 -->
     <div class="sess-main-tabs">
+      <button class="sess-tab-btn t-global ${activeTab==='global'?'on':''}" id="sessTabGlobal" onclick="switchSessMainTab('global')">
+        <span>🧭 全局诊断</span><span class="tg" style="font-size:10px;padding:0 5px">因果链 · ROI改法</span>
+      </button>
       <button class="sess-tab-btn t-talk ${activeTab==='talk'?'on':''}" id="sessTabTalk" onclick="switchSessMainTab('talk')">
-        <span>💬 话术复盘</span><span class="tg y" style="font-size:10px;padding:0 5px">12锚点 · 空窗高峰 · 转写</span>
+        <span>💬 话术复盘</span><span class="tg y" style="font-size:10px;padding:0 5px">12锚点 · 转写</span>
       </button>
       <button class="sess-tab-btn t-emo ${activeTab==='emo'?'on':''}" id="sessTabEmo" onclick="switchSessMainTab('emo')">
-        <span>🎭 情绪与状态</span><span class="tg b" style="font-size:10px;padding:0 5px">8维能力 · 6抓拍 · 走势</span>
+        <span>🎭 情绪与状态</span><span class="tg b" style="font-size:10px;padding:0 5px">8维 · 6抓拍</span>
       </button>
       <button class="sess-tab-btn t-scene ${activeTab==='scene'?'on':''}" id="sessTabScene" onclick="switchSessMainTab('scene')">
         <span>🎬 场景与打光</span>${ltBadge}
       </button>
+    </div>
+
+    <!-- ==================== 页签零：全局因果诊断（最左侧） ==================== -->
+    <div class="sess-tab-pane ${activeTab==='global'?'on':''}" id="sessPaneGlobal">
+      ${buildSessionGlobalHtml(D, advices)}
     </div>
 
     <!-- ==================== 页签一：话术复盘 ==================== -->
@@ -1739,13 +2104,242 @@ function renderSessionPage(D, initTab) {
   renderSessionScenePane(m.id);
 }
 
+function buildSessionGlobalHtml(D, advices) {
+  const m = D.meta || {};
+  const lt = (typeof LT !== "undefined" && LT && LT.sessions_31) ? LT.sessions_31[m.id] : null;
+  const pm = lt ? (lt.pixel_metrics || {}) : null;
+  const anchors = D.anchors || [];
+  const goodA = anchors.filter(a => a.tier === "良好");
+  const midA = anchors.filter(a => a.tier === "及格");
+  const missA = anchors.filter(a => a.tier === "无");
+  const totA = Math.max(1, anchors.length);
+
+  // 1) 四维简洁体检分（仅作相对短板可视化，非硬绝对分）
+  let ltScore = 72;
+  if (pm) {
+    let s = 100;
+    if (pm.bg_lum < 125) s -= 28; else if (pm.bg_lum < 170) s -= 12;
+    if (pm.bg_sat >= 42) s -= 28; else if (pm.bg_sat > 26) s -= 12;
+    if (pm.face_lum < 148) s -= 22; else if (pm.face_lum < 170) s -= 10;
+    if (pm.contrast > 2.08) s -= 12; else if (pm.contrast > 1.85) s -= 5;
+    ltScore = Math.max(20, Math.min(100, Math.round(s)));
+  }
+  const talkScore = m.v5_score != null ? Math.round(m.v5_score) : Math.round((goodA.length * 100 + midA.length * 60) / totA);
+  let emoScore = 70;
+  {
+    let parts = [];
+    if (m.face_rate != null) parts.push(Math.min(100, Math.round(m.face_rate * 100 / 0.85)));
+    if (m.addr_per100 != null) parts.push(Math.min(100, Math.round(m.addr_per100 / 1.1 * 85)));
+    if (m.dialogue_ratio != null) parts.push(Math.min(100, Math.round(m.dialogue_ratio / 0.28 * 85)));
+    if (m.smile_mean != null) parts.push(Math.min(100, Math.round(m.smile_mean / 0.28 * 85)));
+    if (parts.length) emoScore = Math.max(25, Math.min(100, Math.round(parts.reduce((a,b)=>a+b,0) / parts.length)));
+  }
+  const bizScore = m.gap_rate_pct != null ? Math.max(15, Math.min(100, Math.round(100 - m.gap_rate_pct))) : (m.orders_pm != null ? Math.min(100, Math.round(m.orders_pm * 12)) : 65);
+
+  const barItem = (lbl, val, bench, col, tab) => `
+    <div class="g-bar-row" style="cursor:pointer" onclick="switchSessMainTab('${tab}')" title="点击进入对应明细页">
+      <b style="color:#4a463c">${lbl}</b>
+      <div class="g-bar-track">
+        <div class="g-bar-fill" style="width:${val}%;background:${col}"></div>
+        <div class="g-bar-bench" style="left:${bench}%" title="标杆基准线 (${bench})"></div>
+      </div>
+      <span style="text-align:right;font-weight:700;color:${val>=bench?'#426427':(val>=bench-18?'#8a6a2f':'#9b4530')}">${val}<span class="mut">/100</span></span>
+    </div>
+  `;
+
+  // 2) 自动合成一句话全局诊断
+  const bottlenecks = [];
+  if (lt && lt.tier_cls === "r") bottlenecks.push("场景打光（背景偏暗/高饱和）");
+  else if (pm && (pm.bg_sat >= 42 || pm.bg_lum < 125 || pm.face_lum < 148)) bottlenecks.push("打光与背景对比度");
+  if (missA.length >= 3 || (m.deep_pitch_pct != null && m.deep_pitch_pct < 25)) bottlenecks.push(`话术锚点（漏讲 ${missA.length} 项）`);
+  if ((m.addr_per100 != null && m.addr_per100 < 0.7) || (m.face_rate != null && m.face_rate < 0.8)) bottlenecks.push("情绪对话与出镜稳态");
+
+  const globalHeadline = (m.gap_rate_pct === 0)
+    ? `本场属「零空窗标杆场」（${fmtV(m.orders_pm,1)} 单/分）：${bottlenecks.length ? '整体承接极稳，仅需微调 ' + bottlenecks.join('、') : '场景、话术、情绪三切片协同达标，可直接作为同类型标杆复用'}。`
+    : (bottlenecks.length
+        ? `本场空窗率 ${m.gap_rate_pct!=null?Math.round(m.gap_rate_pct)+'%':'—'}（${fmtV(m.orders_pm,1)} 单/分），核心瓶颈卡在【${bottlenecks.join(" + ")}】；建议按下方 P0→P1→P2 顺序逐层收口。`
+        : `本场空窗率 ${m.gap_rate_pct!=null?Math.round(m.gap_rate_pct)+'%':'—'}（${fmtV(m.orders_pm,1)} 单/分），三维度整体均衡，重点拉升深度塑品密度与高流量段促单收口。`);
+
+  // 3) P0 / P1 / P2 本场落地动作
+  const p0Items = [];
+  if (pm) {
+    if (pm.bg_sat >= 42) p0Items.push(`背景饱和度偏高（实测 <b>${pm.bg_sat}</b>，标杆 ≤26），优先撤红墙/去杂乱大贴片。`);
+    if (pm.bg_lum < 170) p0Items.push(`背景亮度不足（实测 <b>${pm.bg_lum}</b>，标杆 ≥170），补亮背景光拉开层次。`);
+    if (pm.face_lum < 170) p0Items.push(`人脸纯肤偏暗（实测 <b>${pm.face_lum}</b>，标杆 ≥170），主灯前移或加柔光补亮。`);
+    if (pm.contrast > 1.85) p0Items.push(`人脸光比偏硬（实测 <b>${pm.contrast}</b>，标杆 ≤1.85），加柔光箱或反光板柔化。`);
+  }
+  if (!p0Items.length) {
+    p0Items.push(lt ? `✅ 本场光学物理指标已达标（${esc(lt.tier.split('（')[0])}），保持现有布光机位即可。` : `暂缺本场打光体检数据。`);
+  } else if (lt && lt.fix) {
+    p0Items.push(`<b>优先改法：</b>${esc(lt.fix.slice(0, 72))}${lt.fix.length>72?'…':''}`);
+  }
+
+  const p1Items = [];
+  if (missA.length) {
+    p1Items.push(`补齐漏讲锚点（${missA.length}项）：<b>${missA.slice(0, 3).map(a => esc(a.name)).join("、")}</b>${missA.length>3?' 等':''}。`);
+  } else if (midA.length) {
+    p1Items.push(`加深讲浅锚点：<b>${midA.slice(0, 3).map(a => esc(a.name)).join("、")}</b>。`);
+  }
+  if (m.deep_pitch_pct != null && m.deep_pitch_pct < 25) {
+    p1Items.push(`深度塑品+留人仅 <b>${fmtV(m.deep_pitch_pct,0,'%')}</b>（建议 ≥25%），压缩无效过渡。`);
+  }
+  const topTip = (D.pre_live_tips || [])[0];
+  if (topTip) p1Items.push(`<b>开播前第 1 句：</b>${esc(topTip.headline)}`);
+
+  const p2Items = [];
+  if (m.addr_per100 != null && m.addr_per100 < 0.8) p2Items.push(`定向称呼偏低（<b>${fmtV(m.addr_per100,2)}/百字</b>，标杆 ≥1.1），开场与上人节点高频喊人群名。`);
+  if (m.face_rate != null && m.face_rate < 0.82) p2Items.push(`出镜率 <b>${Math.round(m.face_rate*100)}%</b>（标杆 ≥80%），切详情页改画中画。`);
+  if (advices && advices.length) p2Items.push(advices[0]);
+  if (!p2Items.length) p2Items.push(`✅ 情绪与出镜基线稳健，重点拉大塑品段与促单段的语速/能量落差。`);
+
+  const ltTagCls = lt ? lt.tier_cls : "y";
+  const ltTierShort = lt ? lt.tier.split("（")[0] : "待核验";
+  const gapTagCls = m.gap_rate_pct === 0 ? "g" : (m.gap_rate_pct >= 30 ? "r" : "y");
+
+  // 4) 同类型标杆匹配 & 差在哪 3 个动作（对比优先，慎给绝对分）
+  const { bm, isSelf, isRedOrDark, sceneNote } = resolveSessionBenchmark(m, lt);
+  const top3Diffs = computeBenchmarkDiffTop3(D, lt, bm);
+
+  return `
+    <!-- 1. 本场四段因果链体检条 -->
+    <div class="g-chain">
+      <div class="g-node n-a" onclick="switchToKB('causal')" title="查看统一知识库四段因果链">
+        <div class="g-node-top"><span>A · 房间等级</span><span class="tg">${esc(m.tier_label || '—')}</span></div>
+        <div class="g-node-val">均在线 ${m.median_online!=null?Math.round(m.median_online):'—'} 人</div>
+        <div class="g-node-sub">${esc(m.product || '—')} · ${esc(m.price || '—')}</div>
+      </div>
+
+      <div class="g-node n-b" onclick="switchSessMainTab('scene')" title="点击进入「场景与打光」明细">
+        <div class="g-node-top"><span>B · 场景打光 (B3-3)</span><span class="tg ${ltTagCls}">${esc(ltTierShort)}</span></div>
+        <div class="g-node-val">${pm ? `背亮 ${pm.bg_lum} · 饱和 ${pm.bg_sat}` : '暂无像素数据'}</div>
+        <div class="g-node-sub">${pm ? `纯肤亮 ${pm.face_lum} · 光比 ${pm.contrast} · 点击看光路 →` : '点击进入场景页 →'}</div>
+      </div>
+
+      <div class="g-node n-c" onclick="switchSessMainTab('talk')" title="点击进入「话术复盘」明细">
+        <div class="g-node-top"><span>C · 话术锚点 (12项)</span><span class="tg ${missA.length>=3?'r':(missA.length===0?'g':'y')}">漏讲 ${missA.length} 项</span></div>
+        <div class="g-node-val">讲透 ${goodA.length} / 浅 ${midA.length} / 漏 ${missA.length}</div>
+        <div class="g-mini-bar">
+          <i style="width:${Math.round(goodA.length/totA*100)}%;background:#567a38"></i>
+          <i style="width:${Math.round(midA.length/totA*100)}%;background:#d8a33a"></i>
+          <i style="width:${Math.round(missA.length/totA*100)}%;background:#c8452a"></i>
+        </div>
+        <div class="g-node-sub">塑品 ${fmtV(m.deep_pitch_pct,0,'%')} · 空转 ${fmtV(m.idle_pct,0,'%')} · 看锚点 →</div>
+      </div>
+
+      <div class="g-node n-d" onclick="switchSessMainTab('emo')" title="点击进入「情绪与状态」明细">
+        <div class="g-node-top"><span>D · 情绪与成交</span><span class="tg ${gapTagCls}">${m.gap_rate_pct===0?'零空窗':'空窗 '+fmtV(m.gap_rate_pct,0,'%')}</span></div>
+        <div class="g-node-val">${m.orders_pm!=null?fmtV(m.orders_pm,1)+' 单/分':'无弹幕单量'}</div>
+        <div class="g-node-sub">称呼 ${fmtV(m.addr_per100,1)}/百字 · 微笑 ${fmtV(m.smile_mean,2)} · 看情绪 →</div>
+      </div>
+    </div>
+
+    <!-- 2. 同类型标杆对照：你和标杆差在哪 3 个动作（对比优先，慎给绝对分） -->
+    <div class="bm-diff-box">
+      <div class="bm-diff-hd">
+        <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap">
+          <span class="badge" style="background:${bm.color}">🎯 同类型标杆对照</span>
+          <b style="font-size:13.4px">${isSelf ? `🏆 本场即为「${esc(bm.label)}」客观标杆场` : `对标 ${esc(bm.sid)} ${esc(bm.name)}（${esc(bm.label)} · 0% 零空窗）`}</b>
+          <span class="tg ${isRedOrDark?'r':'g'}">${esc(sceneNote)}</span>
+        </div>
+        <div style="display:flex;gap:6px;align-items:center">
+          ${isSelf ? `<button class="btn blu" onclick="switchToKB('causal')">查看四类标杆体系 →</button>` : `<button class="btn grn" onclick="switchToSession('${esc(bm.sid)}', null, 'global')">⇄ 去标杆场对照</button>`}
+        </div>
+      </div>
+      <div class="bm-diff-list">
+        ${top3Diffs.map((d, i) => `
+          <div class="bm-act ${d.sev}" style="cursor:pointer" onclick="switchSessMainTab('${d.tab}')" title="点击直达对应明细页签">
+            <div class="bm-act-top">
+              <span>动作 ${i+1} · ${esc(d.title)}</span>
+              <span class="tg">${esc(d.dim)}</span>
+            </div>
+            <div><span class="bm-act-cmp">${esc(d.cmp)}</span></div>
+            <div style="color:#4a463c">${esc(d.act)}</div>
+          </div>
+        `).join("")}
+      </div>
+    </div>
+
+    <!-- 3. 四维相对状态速览 + 一句话全局归因 -->
+    <div class="g-hero-grid">
+      <div class="g-score-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:2px">
+          <b style="font-size:13px">📊 四维相对状态（对比优先，非硬绝对分 · 竖线=同类型标杆）</b>
+          <span class="mut">点击任意条直达细分页</span>
+        </div>
+        ${barItem("B 场景打光", ltScore, 80, "#2e8b7a", "scene")}
+        ${barItem("C 话术锚点", talkScore, 78, "#a8792a", "talk")}
+        ${barItem("D 情绪对话", emoScore, 78, "#4c6b8a", "emo")}
+        ${barItem("D 成交稳态", bizScore, 85, "#567a38", "talk")}
+      </div>
+
+      <div class="g-verdict-card">
+        <div>
+          <div style="font-size:11.5px;font-weight:700;color:#8a6a2f;margin-bottom:4px">🧭 本场一句话全局诊断</div>
+          <div class="g-verdict-hl">${globalHeadline}</div>
+        </div>
+        <div class="g-verdict-tags">
+          <button class="btn grn" onclick="switchSessMainTab('scene')">🎬 看打光 L1/L3</button>
+          <button class="btn on" onclick="switchSessMainTab('talk')">💬 看 12 锚点与原话</button>
+          <button class="btn blu" onclick="switchSessMainTab('emo')">🎭 看 6 抓拍与走势</button>
+          <button class="btn" onclick="switchToKB('causal')">📚 回统一知识库</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. 本场 ROI 优先改法三栏卡（当天立改 → 开播前10分钟 → 中期训练） -->
+    <div class="panel" style="margin-bottom:0">
+      <h2>
+        <span>⚡ 本场 ROI 优先改法清单（按投入产出比排序）</span>
+        <span class="mut">直接对齐知识库 P0 / P1 / P2 杠杆矩阵</span>
+      </h2>
+      <div class="roi-grid" style="margin-top:4px">
+        <div class="roi-card p0">
+          <div class="roi-hd">
+            <h3>🟢 P0 · 当天 0 成本立改</h3>
+            <span class="tg g">场景打光</span>
+          </div>
+          <ul class="roi-list">${p0Items.slice(0,3).map(x => `<li>${x}</li>`).join("")}</ul>
+          <div class="roi-ft">
+            <span>开播前 15 分钟调灯/背景</span>
+            <button class="playbtn" onclick="switchSessMainTab('scene')">进场景页 →</button>
+          </div>
+        </div>
+
+        <div class="roi-card p1">
+          <div class="roi-hd">
+            <h3>🟡 P1 · 开播前 10 分钟补齐</h3>
+            <span class="tg y">话术锚点</span>
+          </div>
+          <ul class="roi-list">${p1Items.slice(0,3).map(x => `<li>${x}</li>`).join("")}</ul>
+          <div class="roi-ft">
+            <span>补进手卡与前 4 句话</span>
+            <button class="playbtn" onclick="switchSessMainTab('talk')">进话术页 →</button>
+          </div>
+        </div>
+
+        <div class="roi-card p2">
+          <div class="roi-hd">
+            <h3>🔵 P2 · 中期持续训练项</h3>
+            <span class="tg b">情绪表达</span>
+          </div>
+          <ul class="roi-list">${p2Items.slice(0,2).map(x => `<li>${x}</li>`).join("")}</ul>
+          <div class="roi-ft">
+            <span>结合三轮曲线与抓拍复盘</span>
+            <button class="playbtn" onclick="switchSessMainTab('emo')">进情绪页 →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
 function switchSessMainTab(tab) {
   currentSessMainTab = tab;
-  [["talk","Talk"],["emo","Emo"],["scene","Scene"]].forEach(([k, cap]) => {
+  [["global","Global"],["talk","Talk"],["emo","Emo"],["scene","Scene"]].forEach(([k, cap]) => {
     document.getElementById("sessTab" + cap)?.classList.toggle("on", k === tab);
     document.getElementById("sessPane" + cap)?.classList.toggle("on", k === tab);
   });
-  if (tab === "talk") drawMegaChart();
+  if (tab === "talk" || tab === "global") drawMegaChart();
   if (tab === "scene" && currentSessId) renderSessionScenePane(currentSessId);
 }
 
@@ -2712,8 +3306,7 @@ function drawLtForest() {
 // 左侧独立模块视图：场景与打光知识库 + 31 场有效性 + 6 维带标注实例图 + 全量总表
 // -------------------------------------------------------------------------
 function switchToLighting() {
-  setActiveView("lighting");
-  renderLightingPage();
+  switchToKB("lighting");
 }
 
 function sortLtTbl(col) {
@@ -2722,8 +3315,10 @@ function sortLtTbl(col) {
   renderLightingPage();
 }
 
-function renderLightingPage() {
+function renderLightingPage(targetId) {
   if (!LT) return;
+  const host = document.getElementById(targetId || "kbLightSlot") || document.getElementById("ltContent");
+  if (!host) return;
   const dims = LT.dimensions.filter(d => ltDimFilter === "ALL" || d.group === ltDimFilter);
   const fields = LT.schema_fields.filter(f => ltFieldFilter === "ALL" || f.group === ltFieldFilter);
   const V = LT.validity;
@@ -2850,12 +3445,12 @@ function renderLightingPage() {
     </tr>`;
   }).join("");
 
-  document.getElementById("ltContent").innerHTML = `
-    <h1>场景与打光评价知识库（31 场全量实证 × 马哥三层证据链）</h1>
-    <div class="sub">
+  const ltTotalN = allS.length;
+  host.innerHTML = `
+    <div class="sub" style="margin-bottom:10px">
       <span class="badge" style="background:#2e8b7a">${esc(LT.version)}</span>
       <span class="tg b">${esc(LT.mount_point)}</span>
-      <span class="tg g">已对全部 31 场生成马哥 L1 标注图 + L3 光路图，点击任意场次即可进入「场景」页签</span>
+      <span class="tg g">已对全部 ${ltTotalN} 场生成马哥 L1 标注图 + L3 光路图（31 场建模 + ${Math.max(0, ltTotalN - 31)} 场外推验证）</span>
     </div>
 
     <div class="lt-method-bar">
@@ -2881,10 +3476,10 @@ function renderLightingPage() {
       </div>
     </div>
 
-    <!-- 二、31 场打光维度有效性实证分析 -->
+    <!-- 二、打光维度有效性实证分析 -->
     <div class="panel">
       <h2>
-        <span>二、31 场打光维度有效性分析（哪些维度真影响空窗与成交？）</span>
+        <span>二、打光维度有效性分析（31 场建模回归：哪些维度真影响空窗与成交？）</span>
         <span class="tabs">
           <button id="ltFtGap" class="${ltForestTarget==='gap'?'on':''}" onclick="setLtForest('gap')">成交空窗率</button>
           <button id="ltFtOpm" class="${ltForestTarget==='opm'?'on':''}" onclick="setLtForest('opm')">成交速度 (单/分)</button>
@@ -2947,12 +3542,12 @@ function renderLightingPage() {
       `).join("")}
     </div>
 
-    <!-- 五、31 场全量打光体检总表 + 70% 门禁校准状态 -->
+    <!-- 五、全库打光体检总表 + 70% 门禁校准状态 -->
     <div class="panel">
       <h2>
-        <span>五、全库 31 场打光物理体检总表（点击任意场次直达「🎬 场景与打光」双联图页签）</span>
+        <span>五、全库 ${ltTotalN} 场打光物理体检总表（点击任意场次直达「🎬 场景与打光」双联图页签）</span>
         <span class="tabs">
-          ${[["ALL","全部 31 场"],["good","标杆档"],["bad","高风险待改"],["red","大红墙场"],["zero","零空窗组"]].map(([k,l]) =>
+          ${[["ALL",`全部 ${ltTotalN} 场`],["good","标杆档"],["bad","高风险待改"],["red","大红墙场"],["zero","零空窗组"]].map(([k,l]) =>
             `<button class="${ltTblFilter===k?'on':''}" onclick="ltTblFilter='${k}';renderLightingPage()">${l}</button>`
           ).join("")}
           <button onclick="resetLtCal()" style="margin-left:6px">重置真值校准</button>
