@@ -110,7 +110,7 @@ ANCHOR_PATTERNS = {
     "A4": ("B2", "同维度量化对比", "同维度对比", r"牛奶|鸡蛋|普通|市面上|别人家|对比|相比|顶|相当于|几倍|纯度|含量|更高|区别|吊打|远远"),
     "A5": ("B2", "核心成分与功效机理链", "功效机理链", r"成分|吸收|维生素|益生菌|活菌|膳食纤维|辅酶|Q10|ATP|供能|能量|胶囊|专利|菌株|配方|复配|毫克|mg|亿|细胞|代谢|软骨|氨糖"),
     "A6": ("B2", "效果周期与用量预期", "效果周期", r"个月|周期|天量|坚持|吃完|连吃|一盒|两盒|三盒|四瓶|季度|半年|一年|28天|30天|90粒"),
-    "A7": ("B3", "日常价对比与破价理由", "价格锚点", r"日常|平时|原价|线下|专柜|立减|补贴|破价|大促|专享|到手|今天只要|直接减|省了|优惠"),
+    "A7": ("B3", "日常价对比与破价理由", "日常价对比", r"日常|平时|原价|线下|专柜|立减|补贴|破价|大促|专享|到手|今天只要|直接减|省了|优惠"),
     "A8": ("B3", "单日/单次零花钱算账", "单日算账", r"一天|每天|一粒|一颗|一袋|一条|一瓶|划算下来|不到.*块|几块钱|一块|两块|三块|毛钱|奶茶钱"),
     "A9": ("B3", "到手清单与限时收口", "到手清单", r"号链接|1号|2号|拍一发|拍三发|拍3发|送|赠|到手.*瓶|到手.*盒|倒计时|最后|库存|去拍|下单|抢|上车|手速"),
     "A10": ("B4", "反向排除不适宜人群", "反向排除", r"不适合|别拍|不要拍|不用拍|别买|孕妇.*不|小孩.*不|未成年|忌|不需要|别乱花钱"),
@@ -146,7 +146,7 @@ def load_kb_rules(kb_path: Path = None) -> dict:
 
 
 def score_anchors_from_kb(kb: dict, utts: list, dur_min: float):
-    """严格基于 kb_rules.json 的正则、60/80 分阈值与正反例评判 12 项话术锚点。"""
+    """严格基于 kb_rules.json 的正则、60/80 分阈值与正反例评判 12 项核心话术要点。"""
     kb_map = {a["id"]: a for a in kb.get("talk_anchors", [])}
     anchor_hits = []
     anchor_ev = {a["id"]: [] for a in kb.get("talk_anchors", [])}
@@ -199,7 +199,7 @@ def score_anchors_from_kb(kb: dict, utts: list, dur_min: float):
 
 
 def eval_benchmark_diff_from_kb(kb: dict, meta: dict, boards: list, lt_item: dict = None) -> dict:
-    """基于 kb_rules.json 中的同类型标杆，执行「对比优先，慎给绝对分」归因，输出差在哪 3 个动作。"""
+    """基于 kb_rules.json 中的同类型标杆，直接给出和同类型标杆差在哪 3 个动作。"""
     bms = kb.get("benchmarks", [])
     tl = str(meta.get("tier_label") or "")
     on = meta.get("median_online")
@@ -221,36 +221,36 @@ def eval_benchmark_diff_from_kb(kb: dict, meta: dict, boards: list, lt_item: dic
 
     if pm:
         if pm.get("bg_sat", 0) > B["bg_sat"] + 15:
-            diffs.append(dict(prio=95 + min(20, pm["bg_sat"] - B["bg_sat"]), dim="B·场景背景", title="先降背景饱和度（去红墙/大贴片）", cmp=f"本场 {pm['bg_sat']} vs 标杆 {B['bg_sat']}", act=f"同体量标杆背景饱和度仅 {B['bg_sat']}，优先撤除高饱和红墙/花哨背景。"))
+            diffs.append(dict(prio=95 + min(20, pm["bg_sat"] - B["bg_sat"]), dim="场景背景", title="降低背景色彩饱和度（撤掉大红墙与杂乱贴片）", cmp=f"本场 {pm['bg_sat']} vs 标杆 {B['bg_sat']}", act=f"同体量标杆背景饱和度为 {B['bg_sat']}，建议更换为浅白或浅米色净墙并精简贴片。"))
         if pm.get("bg_lum", 200) < B["bg_lum"] - 30:
-            diffs.append(dict(prio=90 + min(20, (B["bg_lum"] - pm["bg_lum"]) / 3), dim="B·背景亮度", title="拉高背景环境补光", cmp=f"本场 {pm['bg_lum']} vs 标杆 {B['bg_lum']}", act=f"背景比标杆暗 {round(B['bg_lum'] - pm['bg_lum'])} 档，开足背景泛光灯。"))
+            diffs.append(dict(prio=90 + min(20, (B["bg_lum"] - pm["bg_lum"]) / 3), dim="背景亮度", title="提高背景环境补光", cmp=f"本场 {pm['bg_lum']} vs 标杆 {B['bg_lum']}", act=f"背景比标杆暗 {round(B['bg_lum'] - pm['bg_lum'])} 档，建议开足背景泛光灯拉亮墙面。"))
         if pm.get("face_lum", 200) < B["face_lum"] - 18:
-            diffs.append(dict(prio=88 + min(18, (B["face_lum"] - pm["face_lum"]) / 2), dim="B·主播面光", title="前移柔光主灯提亮纯肤", cmp=f"本场 {pm['face_lum']} vs 标杆 {B['face_lum']}", act="将柔光主灯调至正前上方 30–45° 补亮面部。"))
+            diffs.append(dict(prio=88 + min(18, (B["face_lum"] - pm["face_lum"]) / 2), dim="主播面光", title="前移柔光主灯提亮面部肤色", cmp=f"本场 {pm['face_lum']} vs 标杆 {B['face_lum']}", act="将柔光主灯调至正前上方 30–45° 补亮面部。"))
 
     if len(miss_items) >= 2:
-        diffs.append(dict(prio=84 + len(miss_items) * 3, dim="C·话术锚点", title=f"开播前补齐 {len(miss_items)} 项漏讲锚点", cmp=f"漏讲 {len(miss_items)}/12 项", act="优先补进手卡：" + "、".join(it["short"] for it in miss_items[:3])))
+        diffs.append(dict(prio=84 + len(miss_items) * 3, dim="话术复盘", title=f"开播前补齐 {len(miss_items)} 项未讲要点", cmp=f"未讲 {len(miss_items)}/12 项", act="优先补进手卡：" + "、".join(it["short"] for it in miss_items[:3])))
 
     deep = meta.get("deep_pitch_pct")
     if deep is not None and deep < min(35.0, B["deep_pitch"] - 10):
-        diffs.append(dict(prio=82 + min(15, B["deep_pitch"] - deep), dim="C·塑品密度", title="拉高深度塑品占比、压低无效空转", cmp=f"本场 {deep:.0f}% vs 标杆 {B['deep_pitch']:.0f}%", act="答疑后立刻带回卖点与链接收口。"))
+        diffs.append(dict(prio=82 + min(15, B["deep_pitch"] - deep), dim="讲品深度", title="提高深度讲品占比、压缩无效过渡", cmp=f"本场 {deep:.0f}% vs 标杆 {B['deep_pitch']:.0f}%", act="答疑后立刻带回产品卖点与链接收口。"))
 
     addr = meta.get("addr_per100")
     if addr is not None and addr < max(0.7, B["addr"] * 0.6):
-        diffs.append(dict(prio=76 + min(12, (B["addr"] - addr) * 6), dim="D·定向称呼", title="拉高人群定向称呼密度", cmp=f"本场 {addr:.2f} vs 标杆 {B['addr']}/百字", act="每轮开场与上人节点高频喊目标人群专属称呼。"))
+        diffs.append(dict(prio=76 + min(12, (B["addr"] - addr) * 6), dim="人群称呼", title="提高目标人群定向称呼频率", cmp=f"本场 {addr:.2f} vs 标杆 {B['addr']}/百字", act="每轮开场与进人节点高频喊出目标人群专属称呼。"))
 
     fr = meta.get("face_rate")
     if fr is not None and fr * 100 < B["face_rate"] - 8:
-        diffs.append(dict(prio=75 + min(12, B["face_rate"] - fr * 100), dim="D·主播出镜", title="守住主脸出镜率（防长切屏）", cmp=f"本场 {fr*100:.0f}% vs 标杆 {B['face_rate']:.0f}%", act="切详情页/手部示范改用画中画，避免 >15 秒无脸。"))
+        diffs.append(dict(prio=75 + min(12, B["face_rate"] - fr * 100), dim="主播出镜", title="保证主播出镜连贯性（避免长时间切走人脸）", cmp=f"本场 {fr*100:.0f}% vs 标杆 {B['face_rate']:.0f}%", act="切详情页或手部示范时改用画中画，避免超过 15 秒无主脸。"))
 
     diffs.sort(key=lambda x: x["prio"], reverse=True)
     top3 = diffs[:3]
     while len(top3) < 3:
         if len(top3) == 0:
-            top3.append(dict(prio=50, dim="全局达标", title="核心维度已追平同体量标杆", cmp=f"对标 {bm['sid']} {bm['name']}", act="三切片无明显短板，保持节奏并放大高峰段承接。"))
+            top3.append(dict(prio=50, dim="整体表现", title="核心维度已接近同体量标杆水平", cmp=f"对标 {bm['sid']} {bm['name']}", act="保持现有节奏并重点放大成交高峰段的促单收口动作。"))
         elif len(top3) == 1:
-            top3.append(dict(prio=45, dim="C·节奏进阶", title="固化高峰段卖点与促单顺序", cmp=f"单/分 {meta.get('orders_pm') or '—'} vs 标杆 {B['opm']}", act="将成交高峰段的话术顺序复制到每轮前 2 分钟。"))
+            top3.append(dict(prio=45, dim="节奏复用", title="固化高峰段卖点与促单顺序", cmp=f"单/分 {meta.get('orders_pm') or '—'} vs 标杆 {B['opm']}", act="将本场成交高峰段的话术顺序复制到每轮前 2 分钟。"))
         else:
-            top3.append(dict(prio=40, dim="D·情绪进阶", title="拉开塑品与促单声学落差", cmp="标杆零空窗参考", act="塑品压慢重读数字，报价前留 0.8 秒停顿。"))
+            top3.append(dict(prio=40, dim="表达起伏", title="拉开讲品与促单的语速音量落差", cmp="同体量标杆节奏标准", act="讲品时语速放慢重读数字，报价前留出半秒停顿再拉高音量促单。"))
 
     return dict(
         kb_version=kb.get("version", ""),
@@ -261,6 +261,455 @@ def eval_benchmark_diff_from_kb(kb: dict, meta: dict, boards: list, lt_item: dic
         is_self=(meta.get("id") == bm["sid"]),
         top3_actions=top3,
     )
+
+
+EMOJI_CLEAN_RE = re.compile(r"[\U0001F300-\U0001FAFF\u2600-\u27BF\u23E9-\u23FA\u25AA-\u25FE\u2B50-\u2B55\uFE0F]")
+
+BEST_DESIGN_BY_TIER = {
+    "T4": dict(sid="31", name="刘媛媛·1121钙尔奇", tier="T4 超大场", img="keyframes/32/01_smile.jpg", clean_img="lighting_verify/31_clean.jpg"),
+    "T3": dict(sid="28", name="OXYENERGY 氧气能量·1121", tier="T3 品牌大场", img="keyframes/29/01_smile.jpg", clean_img="lighting_verify/28_clean.jpg"),
+    "T2": dict(sid="23", name="诺特兰德·1114主播2", tier="T2 成长中场", img="keyframes/24/01_smile.jpg", clean_img="lighting_verify/23_clean.jpg"),
+    "T1": dict(sid="27", name="CPTKING 赛霸·1115", tier="T1 起步小场", img="keyframes/28/01_smile.jpg", clean_img="lighting_verify/27_clean.jpg"),
+}
+
+
+def clean_display_text(s: str) -> str:
+    """统一清洗展示文本：清除 Emoji、P0/P1/P2 标签、锚点及夸张口语词。"""
+    if not isinstance(s, str):
+        return s
+    s = EMOJI_CLEAN_RE.sub("", s)
+    repls = [
+        ("（建议按 P0→P1→P2 顺序逐层收口）", ""),
+        ("建议按下方 P0→P1→P2 顺序逐层收口", "建议按以下具体模块逐项改进"),
+        ("P0 场景打光立改", "场景灯光调整"),
+        ("P1 话术漏项补齐", "话术要点补充"),
+        ("P1 促单与空窗承接", "断单时段调整"),
+        ("P2 情绪与手卡训练", "表达与手卡配合"),
+        ("核心 P0（全行业最高频硬伤）", "核心必改项（全行业最高频问题）"),
+        ("核心 P0", "核心必改项"),
+        ("核心 P1", "重点优化项"),
+        ("重要 P1", "重点优化项"),
+        ("P0：", ""),
+        ("P1：", ""),
+        ("P2：", ""),
+        ("话术锚点", "话术要点"),
+        ("12 锚点", "话术复盘"),
+        ("12锚点", "话术复盘"),
+        ("12 项核心锚点", "12 项话术要点"),
+        ("12项核心锚点", "12项话术要点"),
+        ("漏讲锚点", "未讲要点"),
+        ("价格锚点", "日常价对比"),
+        ("价值/价格锚点", "价格对比"),
+        ("画面锚点", "画面重点"),
+        ("视觉锚点", "视觉重点"),
+        ("锚点", "要点"),
+        ("翻车", "不达标"),
+        ("抄作业", "标杆参考"),
+        ("死区", "遮挡区"),
+        ("盖死", "严重遮挡"),
+        ("白扔", "流失"),
+        ("吊打", "明显优于"),
+        (" · 参考", ""),
+        ("（参考）", ""),
+        ("参考·待校准", ""),
+        ("，慎给绝对分", ""),
+    ]
+    for old, new in repls:
+        s = s.replace(old, new)
+    return re.sub(r"\s{2,}", " ", s).strip()
+
+
+def resolve_best_design_ref(meta: dict) -> dict:
+    """按体量层级返回同类型最优直播间实景设计参考（替代模拟打光图）。"""
+    tl = str((meta or {}).get("tier_label") or "")
+    on = (meta or {}).get("median_online")
+    key = "T1"
+    if "T4" in tl or (on is not None and on >= 1000):
+        key = "T4"
+    elif "T3" in tl or (on is not None and on >= 300):
+        key = "T3"
+    elif "T2" in tl or (on is not None and on >= 100):
+        key = "T2"
+    return dict(BEST_DESIGN_BY_TIER.get(key, BEST_DESIGN_BY_TIER["T3"]))
+
+
+def build_reliable_check_items(meta: dict) -> list:
+    """仅输出 100% 客观可准确判定的 4 项表现核验，并用清晰通俗的业务语言逐项写明问题与改法。"""
+    m = meta or {}
+    items = []
+
+    # 1. 语速与快慢节奏
+    cps = m.get("cps_live")
+    pace = m.get("pace_ratio")
+    pause = m.get("pause_ratio")
+    if cps is not None:
+        cps_ok = 5.0 <= cps <= 6.4
+        pace_ok = (pace is None) or (pace >= 0.96)
+        ok = cps_ok and pace_ok
+        pause_txt = f"，停顿留白占比 {round(pause * 100)}%" if pause is not None else ""
+        if ok:
+            desc = (
+                f"整场口播语速稳定在 {cps:.1f} 字/秒（舒适区间为 5.0–6.4 字/秒）{pause_txt}。"
+                + (f"讲解痛点与成分时语速偏稳、切到报价促单时明显提速（快慢比 {pace:.2f}），听感张弛有度，观众容易跟上节奏。"
+                   if pace is not None else "语速整体清晰易懂，节奏稳定。")
+            )
+        else:
+            reasons = []
+            if cps > 6.4:
+                reasons.append(f"语速偏快（{cps:.1f} 字/秒，高于 6.4 字/秒），重点数字与成分容易一扫而过")
+            elif cps < 5.0:
+                reasons.append(f"语速偏慢（{cps:.1f} 字/秒，低于 5.0 字/秒），信息密度偏低，新进观众易划走")
+            if pace is not None and pace < 0.96:
+                reasons.append(f"讲产品卖点时反而比催下单还快（快慢比 {pace:.2f}），缺乏重点停顿")
+            desc = (
+                f"当前问题：{'；'.join(reasons)}{pause_txt}。"
+                "改进方法：讲解核心成分、日常价对比和适用人群时主动放慢语速，把关键数字重读并停顿半秒，再切到报价催单时提速。"
+            )
+        items.append(dict(name="语速与快慢节奏", status="达标" if ok else "待优化", detail=desc))
+
+    # 2. 人群称呼与互动感
+    addr = m.get("addr_per100")
+    dlg = m.get("dialogue_ratio")
+    if addr is not None or dlg is not None:
+        addr_ok = (addr is None) or (addr >= 1.1)
+        dlg_ok = (dlg is None) or (dlg >= 0.35)
+        ok = addr_ok and dlg_ok
+        addr_str = f"平均每百字喊出 {addr:.2f} 次目标人群称呼（达标线 ≥1.1 次）" if addr is not None else ""
+        dlg_str = f"以“你/咱们”为主的对话视角占比 {round(dlg * 100)}%（达标线 ≥35%）" if dlg is not None else ""
+        mid_sep = "，" if (addr_str and dlg_str) else ""
+        if ok:
+            desc = f"{addr_str}{mid_sep}{dlg_str}。主播能持续把屏幕外的新进观众拉进对话中，互动代入感强，有助于留住自然流量。"
+        else:
+            desc = (
+                f"当前表现：{addr_str}{mid_sep}{dlg_str}，偏向单向背稿介绍。"
+                "改进方法：每讲完 2 句话或看到进人提示时，立刻喊出具体目标人群称呼（如“熬夜上班的姐妹”“家里给父母买的”），多用“你平时是不是也这样”替代“我们公司/我们产品”。"
+            )
+        items.append(dict(name="人群称呼与互动感", status="达标" if ok else "待优化", detail=desc))
+
+    # 3. 表达流畅度（口头重复词）
+    part = m.get("particle_per100")
+    if part is not None:
+        ok = part <= 1.5
+        if ok:
+            desc = (
+                f"每百字仅出现 {part:.2f} 次“对吧/是不是/好不好/哈”等口头填充词（达标线 ≤1.5 次），"
+                "口播干脆连贯、断句清晰，能树立可靠专业的主播形象。"
+            )
+        else:
+            desc = (
+                f"每百字出现 {part:.2f} 次“对吧/是不是/好不好/哈”等口头填充词（高于 1.5 次），"
+                "高频反复确认会削弱主播权威感并打断观众听感。改进方法：将口头“是不是”改为直接陈述结论或直接给出购买理由，句子之间用简短停顿替代语气词。"
+            )
+        items.append(dict(name="表达流畅度（口头重复词）", status="达标" if ok else "待优化", detail=desc))
+
+    # 4. 主播出镜连贯性
+    fr = m.get("face_rate")
+    nof = m.get("max_noface_s")
+    if fr is not None:
+        nof_ok = (nof is None) or (nof < 18)
+        ok = (fr >= 0.85) and nof_ok
+        nof_txt = f"，单次连续离开镜头最长 {int(round(nof))} 秒" if nof is not None else ""
+        if ok:
+            desc = (
+                f"全片主播正脸出镜占比达 {round(fr * 100)}%（达标线 ≥85%）{nof_txt}，"
+                "新观众随时划进直播间都能第一时间看到主播真人讲解，信任感稳固。"
+            )
+        else:
+            desc = (
+                f"全片主播正脸出镜占比 {round(fr * 100)}%（达标线 ≥85%）{nof_txt}。"
+                "长时间切走主播镜头会让新进流量误以为是录播或空场而直接划走。改进方法：展示商品详情页或近景特写时尽量保留主播半身或画中画，单次切屏不要超过 15 秒。"
+            )
+        items.append(dict(name="主播出镜连贯性", status="达标" if ok else "待优化", detail=desc))
+
+    return items
+
+
+def enrich_gap_analysis(ga: dict, mean_vh: float = None, mean_cps: float = None) -> dict:
+    """将断单时段归因统一整理为清晰分点结构，并清理夸张口语表述。"""
+    if not isinstance(ga, dict):
+        return ga
+    gaps = ga.get("gaps") or []
+    for g in gaps:
+        cat = clean_display_text(g.get("category") or "成交断档")
+        g["category"] = cat
+        inflow = g.get("inflow")
+        dur = g.get("dur_mins", 1)
+        func = clean_display_text(g.get("func") or "当前环节")
+        vh = g.get("vh")
+        fr = g.get("face_rate")
+        sm = g.get("smile_avg")
+        addr_pm = g.get("addr_pm")
+
+        # 现象点
+        if cat == "有流量没接住" or (inflow is not None and inflow >= 5):
+            pt1 = f"流量与成交：{g.get('span','')} 持续 {dur} 分钟，进场 {inflow if inflow is not None else '较高'} 人/分但成交 0 单，属于有流量未接住。"
+            cause_clean = f"该时段进场 {inflow if inflow is not None else '正常'} 人/分但成交 0 单，说明正在讲的内容或报价未能打消新进观众犹豫。"
+            fix_clean = "先用 1 句话点明适用人群和日常困扰，再报出日常价对比、单日花费和明确链接号收口。"
+        elif "断档" in cat:
+            pt1 = f"流量与成交：{g.get('span','')} 持续 {dur} 分钟，进场人数回落（{inflow if inflow is not None else 0} 人/分）且成交 0 单。"
+            cause_clean = "该时段直播间自然进人明显偏少，同时缺少拉停留的话术钩子。"
+            fix_clean = "立刻用具体人群称呼加日常痛点画面留住现有观众，再快速切回主力商品卖点。"
+        else:
+            pt1 = f"流量与成交：{g.get('span','')} 持续 {dur} 分钟成交 0 单，当前处于「{func}」环节。"
+            cause_clean = "该时段缺少明确的报价对比或下单引导，节奏偏平淡。"
+            fix_clean = "每讲解 90 秒必须做一次明确的到手清单与链接指引，并把语速音量提起来。"
+
+        # 话术与状态表现点
+        state_bits = [f"主讲「{func}」"]
+        if fr is not None:
+            state_bits.append(f"出镜 {round(fr * 100)}%")
+        if sm is not None:
+            state_bits.append(f"微笑 {sm:.2f}")
+        if addr_pm is not None:
+            state_bits.append(f"称呼 {addr_pm:.1f} 次/分")
+        if vh is not None:
+            vh_note = f"声音能量 {vh:.1f}" + ("（偏平）" if (mean_vh and vh < mean_vh - 1.5) else "")
+            state_bits.append(vh_note)
+        pt2 = "同期状态：" + "，".join(state_bits) + "。"
+
+        old_cause = clean_display_text(g.get("cause") or "")
+        old_fix = clean_display_text(g.get("fix") or "")
+        if old_cause and ("疑似" not in old_cause and "锚点" not in old_cause and len(old_cause) <= 48):
+            cause_clean = old_cause
+        if old_fix and ("甩" not in old_fix and "破冰" not in old_fix and "锚点" not in old_fix and len(old_fix) <= 55):
+            fix_clean = old_fix
+
+        g["cause"] = cause_clean
+        g["fix"] = fix_clean
+        g["detail_points"] = [
+            pt1,
+            pt2,
+            f"调整动作：{fix_clean}"
+        ]
+    return ga
+
+
+def build_structured_macro_analysis(meta: dict, r_scores: list, ga: dict, peaks: list, boards: list, existing_ma: dict = None) -> dict:
+    """生成分点清晰、无截断省略号、无内部黑话的整场走势与人群匹配结构。"""
+    m = meta or {}
+    ma = dict(existing_ma or {})
+    trend_tag = clean_display_text(ma.get("trend_tag") or m.get("trend_tag") or "全程状态平稳")
+    crowd_fit_tag = clean_display_text(ma.get("crowd_fit_tag") or m.get("crowd_fit_tag") or "基本匹配")
+    ma["trend_tag"] = trend_tag
+    ma["crowd_fit_tag"] = crowd_fit_tag
+
+    # 1. 状态走势分点
+    trend_points = []
+    if r_scores and len(r_scores) >= 3:
+        s1, s2, s3 = r_scores[0], r_scores[1], r_scores[2]
+        trend_points.append(f"三段状态变化：前段 {s1.get('score','—')} 分 → 中段 {s2.get('score','—')} 分 → 后段 {s3.get('score','—')} 分，整体表现为「{trend_tag}」。")
+        trend_points.append(f"出镜与表情：后段出镜率 {s3.get('face_pct','—')}%（开场 {s1.get('face_pct','—')}%），微笑值由 {s1.get('smile',0):.2f} 变化至 {s3.get('smile',0):.2f}。")
+    else:
+        fr_p = round((m.get("face_rate") or 0) * 100)
+        trend_points.append(f"整场状态判断为「{trend_tag}」，主播出镜率 {fr_p}%，平均微笑度 {m.get('smile_mean') or 0:.2f}。")
+
+    # 2. 成交与断单对比分点
+    biz_points = []
+    if peaks:
+        pk = peaks[0]
+        biz_points.append(f"成交高峰：出现在 {pk.get('span','')}，单分钟成交 {pk.get('orders','—')} 单（主讲「{clean_display_text(pk.get('func',''))}」）。")
+    gap_mins = (ga or {}).get("gap_mins")
+    gap_rate = (ga or {}).get("gap_rate_pct")
+    if gap_mins == 0:
+        biz_points.append("断单控制：全程未出现 0 单空窗，流量承接与收口连贯。")
+    elif gap_mins is not None:
+        hi_cnt = len([g for g in ((ga or {}).get("gaps") or []) if g.get("category") == "有流量没接住"])
+        biz_points.append(f"断单情况：共 {gap_mins} 分钟成交 0 单（空窗率 {gap_rate}%），其中 {hi_cnt} 段属于进人后未及时收口导致流失。")
+
+    # 3. 人群与主播匹配度分点（完整补齐，绝不出现省略号截断）
+    bp = ma.get("brand_persona") or {}
+    crowd_points = []
+    arch = clean_display_text(bp.get("archetype") or m.get("crowd") or "目标消费人群")
+    psych = clean_display_text(bp.get("psychology") or "看重产品成分安全、实际效果与明确性价比，需要通过生活场景和事实依据建立购买信任。")
+    exp_style = clean_display_text(bp.get("expected_style") or "顾问式清晰讲解风格：形象干净整洁、重点卖点放慢讲透、报价清晰直接。")
+    look = clean_display_text(m.get("look") or "常规主播形象")
+    scene = clean_display_text(m.get("scene") or "常规直播间环境")
+    fit_note = clean_display_text(m.get("fit_note") or "")
+
+    crowd_points.append(f"目标客群（{arch}）：{psych}")
+    crowd_points.append(f"适配主播风格：{exp_style}")
+    crowd_points.append(f"本场实际表现：主播状态为「{look}」，直播环境为「{scene}」，综合判定为「{crowd_fit_tag}」{('（' + fit_note + '）') if fit_note else ''}。")
+
+    miss_names = [it.get("short") for b in (boards or []) for it in b.get("items", []) if it.get("tier") in ("无", "漏讲")]
+    fix_hints = []
+    if (m.get("addr_per100") or 1.1) < 1.0:
+        fix_hints.append("提高目标人群专属称呼频率")
+    if miss_names:
+        fix_hints.append(f"补齐未讲到的「{'、'.join(miss_names[:2])}」")
+    if (m.get("smile_mean") or 0) < 0.08:
+        fix_hints.append("开场与报价时增加自然微笑互动")
+    if not fix_hints:
+        fix_hints.append("保持当前主播形象与节奏，持续优化画面洁净度与报价收口")
+    crowd_points.append("针对性调整方向：" + "，".join(fix_hints) + "。")
+
+    ma["headline"] = clean_display_text(ma.get("headline") or f"整场呈现{trend_tag}，人员配置{crowd_fit_tag}")
+    ma["sections"] = [
+        dict(title="整场状态走势", points=trend_points),
+        dict(title="成交高峰与断单对比", points=biz_points if biz_points else ["暂无分钟级弹幕成交统计。"]),
+        dict(title="目标人群与主播匹配度", points=crowd_points),
+    ]
+    # 同步刷新兼容 bullets（全分点干净语言，不再保留截断长段）
+    ma["bullets"] = [
+        dict(label="状态走势", text=" ".join(trend_points)),
+        dict(label="成交与断单", text=" ".join(biz_points) if biz_points else "暂无分钟级成交明细。"),
+        dict(label="人群匹配", text=crowd_points[0]),
+        dict(label="调整方向", text=crowd_points[-1]),
+    ]
+    if bp:
+        bp["archetype"] = arch
+        bp["psychology"] = psych
+        bp["expected_style"] = exp_style
+        if bp.get("ideal_look"):
+            bp["ideal_look"] = clean_display_text(bp["ideal_look"])
+        ma["brand_persona"] = bp
+    return ma
+
+
+def build_direct_optimizations(meta: dict, boards: list, ga: dict, peaks: list, lt_item: dict = None, se_item: dict = None, kb: dict = None) -> list:
+    """取消 P0/P1/P2 标签，直接按业务模块输出「哪里有问题 → 具体怎么优化」，禁止拼接错字转写。"""
+    m = meta or {}
+    kb = kb or load_kb_rules()
+    kb_map = {a["id"]: a for a in kb.get("talk_anchors", [])}
+    pm = (lt_item or {}).get("pixel_metrics") or {}
+    groups = []
+
+    # 1. 场景与灯光优化
+    light_items = []
+    if pm:
+        if pm.get("bg_sat", 0) >= 35:
+            light_items.append(dict(
+                problem=f"背景颜色过艳偏重（饱和度 {pm['bg_sat']}，建议 ≤26），容易造成视觉疲劳并显得杂乱。",
+                action="撤掉大红背景或高饱和花哨边框，换成浅米白或浅灰白净墙，开播当天即可完成。"
+            ))
+        if pm.get("bg_lum", 200) < 165:
+            light_items.append(dict(
+                problem=f"背景环境偏暗（亮度 {pm['bg_lum']}，建议 ≥170），整体缺乏通透高级感。",
+                action="在背景墙斜上方增加一盏泛光补光灯，把背景亮度抬到 170 以上，让人物与背景清晰分离。"
+            ))
+        if pm.get("face_lum", 200) < 165:
+            light_items.append(dict(
+                problem=f"主播面部受光偏暗（纯肤亮度 {pm['face_lum']}，建议 ≥170），影响第一眼亲和度。",
+                action="将带柔光罩的主灯调至摄像头正前上方 30–45° 补亮人脸，同时注意不要让桌面白色包装反光过曝。"
+            ))
+        if pm.get("contrast", 1.5) > 1.95:
+            light_items.append(dict(
+                problem=f"面部明暗反差偏硬（光比 {pm['contrast']}，建议 ≤1.85），存在局部暗影。",
+                action="给主灯加上双层柔光罩或正前方加一块反光板，柔和脸部阴影过渡。"
+            ))
+    if not light_items:
+        light_items.append(dict(
+            problem="当前直播间整体亮度与背景色彩协调度已达标。",
+            action="保持现有灯位与浅色干净背景，开播前确认产品包装正面无强反光即可。"
+        ))
+    groups.append(dict(key="light", title="场景与灯光优化", tab="scene", items=light_items))
+
+    # 2. 画面布局与贴片元素优化
+    layout_items = []
+    if se_item and se_item.get("adapted"):
+        for act in (se_item.get("top3_actions") or [])[:3]:
+            act_c = clean_display_text(act)
+            if "达标" in act_c and len(se_item.get("top3_actions") or []) <= 1:
+                continue
+            if "顶部" in act_c:
+                prob = "顶部黄金区未放直接利益点或硬参数。"
+            elif "遮挡" in act_c or "72%" in act_c or "上移" in act_c or "底部" in act_c:
+                prob = "画面底部关键卖点或资质文字落入公屏/弹窗遮挡区。"
+            elif "手卡" in act_c or "参照物" in act_c:
+                prob = "缺少大字对比手卡或桌面实物参照，静音用户难以快速看懂卖点。"
+            elif "背景" in act_c or "贴片" in act_c:
+                prob = "画面背景颜色过重或贴片过多，整体视觉不够聚焦。"
+            else:
+                prob = "桌面与画面细节可进一步规整。"
+            layout_items.append(dict(problem=prob, action=act_c))
+        sem = se_item.get("metrics") or {}
+        if (sem.get("max_ui_overlap_pct") or 0) >= 30 and not any("遮挡" in x["action"] or "72%" in x["action"] for x in layout_items):
+            layout_items.insert(0, dict(
+                problem=f"屏幕下方重要卖点或资质文字被公屏与商品弹窗遮挡约 {sem['max_ui_overlap_pct']}%。",
+                action="把下半屏（画面底部 28% 区域）内的销量榜单、成分换算等文字上移到顶部副条、左侧空白区，或直接做成主播手举大牌子。"
+            ))
+    if not layout_items:
+        layout_items.append(dict(
+            problem="画面主体与贴片避让规范良好（非桌播特殊形态已按边界跳过硬性排版要求）。" if (se_item and not se_item.get("adapted")) else "画面贴片与产品摆放整体清晰规范。",
+            action="保持顶部写清核心卖点与价格、左侧常驻适用人群与吃法卡，桌面不放无关私物。"
+        ))
+    groups.append(dict(key="layout", title="画面布局与贴片优化", tab="scene_el", items=layout_items[:3]))
+
+    # 3. 话术内容与断单时段优化（彻底告别难懂的错字转写碎片）
+    talk_items = []
+    gaps = (ga or {}).get("gaps") or []
+    hi_gaps = [g for g in gaps if g.get("category") == "有流量没接住"]
+    focus_gaps = (hi_gaps + [g for g in gaps if g not in hi_gaps])[:2]
+    best_peak = peaks[0] if peaks else None
+
+    for g in focus_gaps:
+        span = g.get("span", "")
+        inflow = g.get("inflow")
+        func = clean_display_text(g.get("func") or "当前环节")
+        inflow_txt = f"期间每分钟进场约 {inflow} 人" if inflow is not None else "期间有自然流量进入"
+        prob = f"断单时段 {span}（{g.get('category','0单空窗')}）：主播正在讲「{func}」，{inflow_txt}，但整分钟成交为 0 单。"
+        act = g.get("fix") or "先说清适用人群和日常困扰，再给出日常价对比、单日花费和明确链接号收口。"
+        if best_peak and best_peak.get("span"):
+            act += f"（可对比回看本场高峰时段 {best_peak['span']} 成交 {best_peak.get('orders','')} 单的衔接方式）"
+        talk_items.append(dict(
+            problem=prob,
+            action=act,
+            jump_sec=g.get("t0"),
+            jump_label=f"回看 {span} 原视频",
+            peak_sec=best_peak.get("t0") if best_peak else None,
+            peak_label=f"对比高峰 {best_peak['span']}" if best_peak else "",
+        ))
+
+    flat_items = [it for b in (boards or []) for it in b.get("items", [])]
+    miss_items = [it for it in flat_items if it.get("tier") in ("无", "漏讲")]
+    mid_items = [it for it in flat_items if it.get("tier") == "及格"]
+    prio_order = ["A2", "A4", "A5", "A7", "A1", "A8", "A11", "A9", "A3", "A6", "A12", "A10"]
+    prio_idx = lambda aid: prio_order.index(aid) if aid in prio_order else 99
+    weak_list = sorted(miss_items, key=lambda x: prio_idx(x["id"]))[:2] or sorted(mid_items, key=lambda x: prio_idx(x["id"]))[:1]
+
+    for w in weak_list:
+        kba = kb_map.get(w["id"], {})
+        is_miss = w.get("tier") in ("无", "漏讲")
+        sname = clean_display_text(w.get("short") or w.get("name") or "")
+        speak_tip = clean_display_text(w.get("speak_tip") or kba.get("speak_tip") or "")
+        visual_tip = clean_display_text(w.get("visual_tip") or kba.get("visual_tip") or "")
+        pos_ex = (kba.get("positive_examples") or [None])[0]
+        if is_miss:
+            prob = f"话术缺少「{sname}」：整场几乎没有讲到这一关键下单理由，观众容易因为没听明白而犹豫离开。"
+        else:
+            prob = f"话术「{sname}」讲得偏浅（提及 {w.get('n',1)} 次）：只是一带而过，缺少让观众立刻有体感的对比数字或画面。"
+        act_parts = []
+        if speak_tip:
+            act_parts.append(f"口播改法：{speak_tip}。")
+        if visual_tip:
+            act_parts.append(f"手卡配合：{visual_tip}。")
+        talk_items.append(dict(
+            problem=prob,
+            action=" ".join(act_parts) if act_parts else "结合产品卖点补充具体数字对比和适用场景。",
+            bench_sid=pos_ex.get("sid") if pos_ex else None,
+            bench_label=f"查看标杆示范（{pos_ex.get('sid')} {pos_ex.get('name')}）" if pos_ex else "",
+        ))
+
+    if not talk_items:
+        talk_items.append(dict(
+            problem="本场成交连贯无断档，12 项核心话术要点均已覆盖。",
+            action="保持当前讲品与报价节奏，继续固化高成交时段的表达顺序。"
+        ))
+    groups.append(dict(key="talk", title="话术内容与断单时段优化", tab="talk", items=talk_items))
+
+    # 4. 主播表达与状态优化
+    emo_items = []
+    for chk in build_reliable_check_items(m):
+        if chk["status"] != "达标":
+            emo_items.append(dict(problem=f"{chk['name']}需要改进", action=chk["detail"]))
+    if not emo_items:
+        emo_items.append(dict(
+            problem="语速节奏、人群称呼、表达流畅度与出镜连贯性均已达标。",
+            action="保持当前状态，报价和倒计时瞬间适当放大音量与表情感染力。"
+        ))
+    groups.append(dict(key="emo", title="主播表达与状态优化", tab="emo", items=emo_items))
+
+    return groups
+
 
 ADDR_WORDS = ["姐姐们", "姐姐", "家人们", "家人", "宝宝们", "宝宝", "宝贝", "大家", "姐妹们", "姐妹", "各位", "老粉", "宝妈", "妈妈们", "叔叔", "阿姨", "朋友们"]
 PARTICLE_WORDS = ["对不对", "是不是", "好不好", "好吧", "好吗", "对吧", "看到没", "是吧", "哈", "呀", "呢", "啊"]
@@ -912,7 +1361,7 @@ def build_llm_prompt_from_kb(kb: dict, meta: dict, boards: list, gaps: list, utt
             f"正例({pos_ex.get('sid','')}{pos_ex.get('name','')}): “{pos_ex.get('txt','')}” | "
             f"反例漏讲场: {neg_ex.get('sid','')}{neg_ex.get('name','')}"
         )
-    kb_anchor_str = "\n".join(kb_anchor_ctx) if kb_anchor_ctx else "- 12 项核心锚点整体达标，重点放大高峰段促单收口。"
+    kb_anchor_str = "\n".join(kb_anchor_ctx) if kb_anchor_ctx else "- 12 项核心话术要点整体达标，重点放大高峰段促单收口。"
 
     pm = (lt_item or {}).get("pixel_metrics") or {}
     lt_str = (
@@ -925,19 +1374,19 @@ def build_llm_prompt_from_kb(kb: dict, meta: dict, boards: list, gaps: list, utt
     bm_lines = ""
     if bench_diff:
         acts = "\n".join(f"  {i+1}. [{x['dim']}] {x['title']}（{x['cmp']}）→ {x['act']}" for i, x in enumerate(bench_diff.get("top3_actions", [])))
-        bm_lines = f"同类型标杆：{bench_diff.get('benchmark_sid')} {bench_diff.get('benchmark_name')}（{bench_diff.get('tier_label')}）\n本场与同类型标杆差距 Top 3 动作：\n{acts}"
+        bm_lines = f"同类型标杆：{bench_diff.get('benchmark_sid')} {bench_diff.get('benchmark_name')}（{bench_diff.get('tier_label')}）\n本场与同类型标杆差距 3 项动作：\n{acts}"
 
     sample_utts = "\n".join(f"[{fmt_t(u['t0'])}] {u['tx']}" for u in utts[:60])
-    return f"""你是资深抖音保健品直播复盘总监。请严格遵循知识库（{kb.get('version','kb_rules')}）的统一因果网与「对比优先，慎给绝对分」原则，基于以下硬数据与知识库判据输出 JSON 诊断：
+    return f"""你是资深抖音保健品直播复盘总监。请严格遵循知识库（{kb.get('version','kb_rules')}）的因果逻辑与同类型标杆对比原则，基于以下硬数据与知识库判据输出 JSON 诊断（禁止使用 P0/P1/P2、锚点、翻车、抄作业、死区等词，直接用通俗白话分点说明问题与改法）：
 
 【一、本场硬数据】
 场次：{meta.get('id','')} {meta.get('name','')} | 体量：{meta.get('tier_label','')} | 主品：{meta.get('product','')} | 价格：{meta.get('price','')}
 经营：中位在线={meta.get('median_online')}，成交={meta.get('orders_pm')}单/分，空窗率={meta.get('gap_rate_pct')}%
-话术与情绪：深度塑品={meta.get('deep_pitch_pct')}%（标准≥{emo_th.get('deep_pitch_min_pct',25)}%），空转={meta.get('idle_pct')}%（预警≥{emo_th.get('idle_max_pct',32)}%），称呼={meta.get('addr_per100')}/百字（标准≥{emo_th.get('addr_per100_good',1.1)}），出镜={meta.get('face_rate')}（标准≥{emo_th.get('face_rate_warn',0.8)}），12锚点参考分={meta.get('v5_score')}，漏讲项={miss_names}
-场景打光（B3-3）：{lt_str}
-空窗段数：{len(gaps)}（前2段：{[g.get('span','') + ':' + g.get('category','') for g in gaps[:2]]}）
+话术与情绪：深度讲品={meta.get('deep_pitch_pct')}%（标准≥{emo_th.get('deep_pitch_min_pct',25)}%），答疑过渡={meta.get('idle_pct')}%（预警≥{emo_th.get('idle_max_pct',32)}%），称呼={meta.get('addr_per100')}/百字（标准≥{emo_th.get('addr_per100_good',1.1)}），出镜={meta.get('face_rate')}（标准≥{emo_th.get('face_rate_warn',0.8)}），话术得分={meta.get('v5_score')}，未讲项={miss_names}
+场景打光：{lt_str}
+断单时段数：{len(gaps)}（前2段：{[g.get('span','') + ':' + g.get('category','') for g in gaps[:2]]}）
 
-【二、同类型标杆对照（对比优先）】
+【二、同类型标杆对照】
 {bm_lines}
 
 【三、知识库 60/80 分判据与正反例参考】
@@ -948,12 +1397,12 @@ def build_llm_prompt_from_kb(kb: dict, meta: dict, boards: list, gaps: list, utt
 
 请严格返回如下 JSON（不要包含 markdown 代码块标记）：
 {{
-  "macro_headline": "一句话概括本场状态与相对同类型标杆的最核心抓手（38字以内）",
+  "macro_headline": "一句话概括本场状态与相对同类型标杆的核心改进方向（38字以内）",
   "pre_live_tips": [
-    {{"cat": "P0 场景打光立改", "tone": "ok或warn", "headline": "开播前第1句话（打光/背景）", "detail": "基于光学阈值的立改动作（55字内）"}},
-    {{"cat": "P1 话术漏项补齐", "tone": "warn或tip", "headline": "开播前第2句话（锚点补漏）", "detail": "参照知识库正例给出的具体补漏话术（60字内）"}},
-    {{"cat": "P1 促单与空窗承接", "tone": "ok或warn", "headline": "开播前第3句话（节奏收口）", "detail": "压缩空转或复用高峰段的具体动作（55字内）"}},
-    {{"cat": "P2 情绪与手卡训练", "tone": "tip", "headline": "开播前第4句话（称呼/出镜/KT板）", "detail": "结合称呼密度/出镜与手卡配合的训练动作（60字内）"}}
+    {{"cat": "场景灯光调整", "tone": "ok或warn", "headline": "开播前第1句话（打光/背景）", "detail": "基于光学阈值的具体调整动作（55字内）"}},
+    {{"cat": "话术要点补充", "tone": "warn或tip", "headline": "开播前第2句话（漏讲补充）", "detail": "参照知识库正例给出的具体口播示范（60字内）"}},
+    {{"cat": "断单时段调整", "tone": "ok或warn", "headline": "开播前第3句话（节奏收口）", "detail": "压缩无效过渡或复用高峰段的具体动作（55字内）"}},
+    {{"cat": "表达与手卡配合", "tone": "tip", "headline": "开播前第4句话（称呼/出镜/手卡）", "detail": "结合称呼密度/出镜与手卡配合的具体做法（60字内）"}}
   ]
 }}"""
 
@@ -1103,12 +1552,7 @@ def compute_lighting_v21(sid: str, meta: dict, keyframes: list):
             dict(type="good" if bg_good else "warn", box=[4, 6, 26, 36], lx=4, ly=10, title="背景明度与饱和度", sub=f"背亮 {med['bg_lum']} · 背饱 {med['bg_sat']}"),
             dict(type="good" if face_good else "warn", box=[round(fx0/cW*100), round(fy0/cH*100), max(18, round((fx1-fx0)/cW*100)), max(20, round((fy1-fy0)/cH*100))], lx=4, ly=50, title=f"纯肤亮度 {med['face_lum']:.0f}", sub=f"肤光比 {med['contrast']}"),
         ],
-        l3_spatial=dict(
-            bg_type="white_studio" if bg_good else "red_studio", bg_label="棚内背景与主光估算",
-            key_pos=key_pos, key_label=f"较可信推测：{key_dir_txt}", key_sub=f"纯肤亮 {med['face_lum']:.0f} · 光比 {med['contrast']}",
-            fill_label="环境漫反射补光（未标定）", bg_glow=bool(med["bg_sat"] > 38),
-            unknown_label=f"不确定项：F1 剔除 {ui_mask_pct}% UI，无现场 Z 轴灯位标定",
-        ),
+        best_design_ref=resolve_best_design_ref(meta),
         fields=dict(
             input_valid=dict(val=f"达标（{clean_area_pct}% 纯净区 · {len(frames_m)}帧）", cls="g"),
             key_light_dir=dict(val=key_dir_txt, cls="g"),
@@ -1782,12 +2226,12 @@ def analyze_one_video(video_path: Path, name: str, product: str, price: str, cro
         if gm["inflow"] is not None and inflow_avg and gm["inflow"] >= inflow_avg * 0.75:
             cat, lvl = "有流量没接住", "high"
             high_flow_gap_cnt += 1
-            cause = f"进场 {gm['inflow']}/分 不低却 0 成交，疑似实时人群承接或价值/价格钩子未击穿犹豫"
-            fix = "先用 1 句精准人群+体感痛点筛人，再立刻甩出单日算账与到手清单破冰"
+            cause = f"该时段进场 {gm['inflow']} 人/分但成交 0 单，说明正在讲的内容或报价未能打消新进观众犹豫。"
+            fix = "先用 1 句话点明适用人群和日常困扰，再报出日常价对比、单日花费和明确链接号收口。"
         else:
             cat, lvl = "话术/状态偏弱", "warn"
-            cause = "该分钟缺少集中报价收口或声音/互动动量偏弱"
-            fix = "每 90 秒做一次清晰到手清单+限时收口，拉开强弱语调落差"
+            cause = "该分钟缺少明确的报价对比或下单引导，声音与互动节奏偏平。"
+            fix = "每 90 秒做一次清晰到手清单与限时收口，拉开讲品与促单语调落差。"
         gaps_out.append(dict(
             t0=gm["t0"], t1=gm["t1"], span=gm["span"], dur_mins=1, inflow=gm["inflow"],
             online_avg=gm["online_avg"], vh=gm["vh"], cps=gm["cps"], price_pct=gm["price_pct"],
@@ -1796,11 +2240,11 @@ def analyze_one_video(video_path: Path, name: str, product: str, price: str, cro
         ))
 
     gap_rate = round(len(gap_ms) / len(valid_ms) * 100.0, 1) if valid_ms else None
-    gap_analysis = dict(
+    gap_analysis = enrich_gap_analysis(dict(
         valid_mins=len(valid_ms), gap_mins=len(gap_ms), gap_rate_pct=gap_rate,
         max_gap_mins=1 if gap_ms else 0, inflow_pm_avg=inflow_avg,
         active_stats=None, gap_stats=None, gaps=gaps_out, emo_gap_stats=None, emo_active_stats=None,
-    )
+    ), mean_vh=mean_vh, mean_cps=mean_cps)
 
     # 三轮状态 + 宏观走势
     r_scores, rounds_out = [], []
@@ -1816,7 +2260,7 @@ def analyze_one_video(video_path: Path, name: str, product: str, price: str, cro
         rounds_out.append(dict(round=ri + 1, t0=rt0, t1=rt1, dur_live=rt1 - rt0 + 1, face_rate=r_face / 100.0, smile=r_sm, voice_high=r_vh))
 
     r3_vs_r1 = round(r_scores[2]["vh"] - r_scores[0]["vh"], 1)
-    trend_tag = "📈 渐入佳境 / 后程升温" if r3_vs_r1 >= 1.5 else ("📉 随时间下滑 / 后程掉档" if r3_vs_r1 <= -2.0 else "✅ 全程高位稳态")
+    trend_tag = "渐入佳境 / 后程升温" if r3_vs_r1 >= 1.5 else ("随时间下滑 / 后程掉档" if r3_vs_r1 <= -2.0 else "全程高位稳态")
     trend_color = "#567a38" if r3_vs_r1 >= -1.5 else "#b5624a"
 
     # 统一 series
@@ -1862,8 +2306,8 @@ def analyze_one_video(video_path: Path, name: str, product: str, price: str, cro
         urge_per100=round(urge_cnt_all / max(1, total_chars) * 100.0, 2),
         dialogue_ratio=dialogue_ratio, entries_pm=ocr_data.get("entries_pm"), inflow_pm_avg=inflow_avg,
         gap_min_cnt=len(gap_ms), valid_min_cnt=len(valid_ms), gap_rate_pct=gap_rate, max_gap_mins=1 if gap_ms else 0,
-        orders_total=ocr_data.get("orders_total"), trend_tag=trend_tag, crowd_fit_tag="◐ 自动评估（参考）",
-        is_new=True, product=product, price=price, scene="跨平台一键分析入库", visual_note="由跨平台引擎自动生成 6 张关键帧与打光测光",
+        orders_total=ocr_data.get("orders_total"), trend_tag=trend_tag, crowd_fit_tag="基本匹配",
+        is_new=True, product=product, price=price, scene="跨平台一键分析入库", visual_note="由跨平台引擎自动生成核心要点与场景打光测光",
         ocr_warn="", text_fixed=False, tier_label=tier_label,
         gap_mins=len(gap_ms), valid_mins=len(valid_ms), high_flow_gap_cnt=high_flow_gap_cnt,
         peak_orders=peaks[0]["orders"] if peaks else None, peak_span=peaks[0]["span"] if peaks else "",
@@ -1871,47 +2315,43 @@ def analyze_one_video(video_path: Path, name: str, product: str, price: str, cro
     )
 
     # 默认开播前 4 句话 + 可选 DeepSeek 增强
-    llm_res = enhance_with_llm(meta, boards, gaps_out, unified_utts)
+    lt_item = compute_lighting_v21(sid, meta, av_data["keyframes"])
+    se_item = compute_scene_elements_local(sid, meta, av_data["keyframes"], lt_item=lt_item, kb=kb)
+    llm_res = enhance_with_llm(meta, boards, gaps_out, unified_utts, kb=kb, lt_item=lt_item)
     if llm_res and isinstance(llm_res.get("pre_live_tips"), list) and len(llm_res["pre_live_tips"]) >= 4:
         pre_tips = []
         secs_def = [peaks[0]["t0"] if peaks else 60, int(n_sec * 0.68), peaks[0]["t0"] if peaks else 180, 30]
         for idx_t, t_obj in enumerate(llm_res["pre_live_tips"][:4]):
             s_t = secs_def[idx_t]
             pre_tips.append(dict(
-                cat=t_obj.get("cat", "核心建议"), tone=t_obj.get("tone", "tip"),
+                cat=clean_display_text(t_obj.get("cat", "核心建议")), tone=t_obj.get("tone", "tip"),
                 sec=s_t, btn_lbl=f"{fmt_t(s_t)} 跳播",
-                headline=t_obj.get("headline", ""), detail=t_obj.get("detail", ""),
+                headline=clean_display_text(t_obj.get("headline", "")), detail=clean_display_text(t_obj.get("detail", "")),
             ))
-        macro_hl = llm_res.get("macro_headline") or f"整场 {trend_tag}，深度塑品 {meta['deep_pitch_pct']:.0f}%，12 锚点得分 {v5_score}"
+        macro_hl = clean_display_text(llm_res.get("macro_headline") or f"整场{trend_tag}，深度讲品占比 {meta['deep_pitch_pct']:.0f}%")
     else:
-        miss_list = [it for b in boards for it in b["items"] if it["tier"] == "漏讲"]
+        miss_list = [it for b in boards for it in b["items"] if it["tier"] in ("无", "漏讲")]
         pre_tips = [
             dict(cat="流量承接", tone="ok" if gap_rate == 0 else "warn", sec=gaps_out[0]["t0"] if gaps_out else 60,
-                 btn_lbl=f"{fmt_t(gaps_out[0]['t0'])} 看空窗" if gaps_out else "1:00 看节奏",
-                 headline="全程零空窗承接稳健" if gap_rate == 0 else f"重点排查空窗段（空窗率 {gap_rate}%）",
-                 detail="保持当前每轮短收口节奏。" if gap_rate == 0 else f"全片共 {len(gap_ms)} 分钟 0 单，建议在空窗前补人群痛点+单日算账。"),
-            dict(cat="状态把控", tone="ok" if r3_vs_r1 >= -2 else "warn", sec=int(n_sec * 0.68), btn_lbl=f"{fmt_t(int(n_sec*0.68))} 第3轮",
-                 headline=f"三轮走势：{trend_tag}（后程能量变化 {r3_vs_r1:+.1f}）",
+                 btn_lbl=f"{fmt_t(gaps_out[0]['t0'])} 看断单" if gaps_out else "1:00 看节奏",
+                 headline="全程零空窗承接稳健" if gap_rate == 0 else f"重点排查断单时段（空窗率 {gap_rate}%）",
+                 detail="保持当前每轮短收口节奏。" if gap_rate == 0 else f"全片共 {len(gap_ms)} 分钟 0 单，建议在断单前补适用人群痛点与单日算账。"),
+            dict(cat="状态把控", tone="ok" if r3_vs_r1 >= -2 else "warn", sec=int(n_sec * 0.68), btn_lbl=f"{fmt_t(int(n_sec*0.68))} 后段",
+                 headline=f"三段走势：{trend_tag}（后程能量变化 {r3_vs_r1:+.1f}）",
                  detail=f"全片语速 {mean_cps} 字/秒、微笑均值 {smile_mean}、出镜率 {round(face_rate*100)}%。"),
-            dict(cat="促单节奏", tone="ok" if meta["deep_pitch_pct"] >= 25 else "tip", sec=peaks[0]["t0"] if peaks else 180, btn_lbl="看塑品配比",
-                 headline=f"深度塑品 {meta['deep_pitch_pct']:.0f}% / 开价促单 {meta['price_urge_pct']:.0f}% / 答疑 {meta['idle_pct']:.0f}%",
-                 detail="建议保持深度塑品 ≥ 25%，答疑后及时拉回卖点或链接收口。"),
+            dict(cat="促单节奏", tone="ok" if meta["deep_pitch_pct"] >= 25 else "tip", sec=peaks[0]["t0"] if peaks else 180, btn_lbl="看讲品配比",
+                 headline=f"深度讲品 {meta['deep_pitch_pct']:.0f}% / 开价促单 {meta['price_urge_pct']:.0f}% / 答疑 {meta['idle_pct']:.0f}%",
+                 detail="建议保持深度讲品 ≥ 25%，答疑后及时拉回卖点或链接收口。"),
             dict(cat="卖点与画面调优", tone="tip" if miss_list else "ok", sec=30, btn_lbl="0:30 建议插入",
-                 headline=f"优先补齐漏讲项「{miss_list[0]['short']}」" if miss_list else "12 项核心话术锚点覆盖齐全",
-                 detail=miss_list[0]["speak_tip"] if miss_list else "继续放大同维度量化对比与单日零花钱算账。"),
+                 headline=f"优先补齐未讲项「{miss_list[0]['short']}」" if miss_list else "12 项话术要点覆盖齐全",
+                 detail=clean_display_text(miss_list[0]["speak_tip"]) if miss_list else "继续放大同维度量化对比与单日零花钱算账。"),
         ]
-        macro_hl = f"整场 {trend_tag} · 深度塑品 {meta['deep_pitch_pct']:.0f}% · 12 锚点 {v5_score} 分"
+        macro_hl = f"整场{trend_tag} · 深度讲品 {meta['deep_pitch_pct']:.0f}% · 话术得分 {v5_score} 分"
 
     meta["top_tip"] = pre_tips[0]["headline"]
-    macro_analysis = dict(
-        headline=macro_hl, trend_tag=trend_tag, trend_color=trend_color,
-        crowd_fit_tag=meta["crowd_fit_tag"], crowd_fit_color="#4c6b8a",
-        round_scores=r_scores,
-        bullets=[
-            dict(label="声画与出镜", text=f"主脸出镜率 {round(face_rate*100)}%，微笑均值 {smile_mean}，画面动量 {meta['motion_mean']}"),
-            dict(label="话术与节奏", text=f"深度塑品 {meta['deep_pitch_pct']}%，定向称呼 {addr_per100}/百字，12 锚点总分 {v5_score}"),
-        ],
-        brand_persona=None,
+    macro_analysis = build_structured_macro_analysis(
+        meta, r_scores, gap_analysis, peaks, boards,
+        existing_ma=dict(headline=macro_hl, trend_tag=trend_tag, trend_color=trend_color, crowd_fit_tag=meta["crowd_fit_tag"], crowd_fit_color="#4c6b8a", round_scores=r_scores),
     )
 
     merged_sess = dict(
@@ -1920,6 +2360,9 @@ def analyze_one_video(video_path: Path, name: str, product: str, price: str, cro
         high_segs=[], noface_segs=[], gap_analysis=gap_analysis, peaks=peaks, rounds=rounds_out,
         flow_match=None, func_stats=func_stats, emo_functions=[], boards=boards, ext_dimensions=[],
         keyframes=av_data["keyframes"], utts=unified_utts,
+        reliable_checks=build_reliable_check_items(meta),
+        direct_optimizations=build_direct_optimizations(meta, boards, gap_analysis, peaks, lt_item=lt_item, se_item=se_item, kb=kb),
+        best_design_ref=resolve_best_design_ref(meta),
     )
     # 真实业务循环轮次切分（与情绪前/中/后三段衰减解耦）
     biz_rounds = segment_business_rounds(merged_sess)
@@ -1948,7 +2391,6 @@ def analyze_one_video(video_path: Path, name: str, product: str, price: str, cro
     ov_path.write_text("window.__UNIFIED_OV = " + json.dumps(ov, ensure_ascii=False, separators=(",", ":")) + ";\n", encoding="utf-8")
 
     # 打光 v2.1 并更新 lighting_kb.js
-    lt_item = compute_lighting_v21(sid, meta, av_data["keyframes"])
     if lt_item:
         lt["sessions_31"][sid] = lt_item
         if lt.get("kpis"):
@@ -1957,7 +2399,6 @@ def analyze_one_video(video_path: Path, name: str, product: str, price: str, cro
         lt_path.write_text("window.__LIGHTING_KB = " + json.dumps(lt, ensure_ascii=False, indent=2) + ";\n", encoding="utf-8")
 
     # 场景要素与布局（B2 本地规则引擎，半身桌播实物展示专项）并合入 scene_elements_kb.js
-    se_item = compute_scene_elements_local(sid, meta, av_data["keyframes"], lt_item=lt_item, kb=kb)
     if se_item:
         merge_scene_elements_kb(sid, se_item)
         print(f"  [场景要素 B2] 本地规则完成：{se_item['tier']}（{se_item['pass_cnt']}绿/{se_item['fail_cnt']}红 · 核心UI遮挡 {se_item['metrics']['max_ui_overlap_pct']}%）")
@@ -1983,23 +2424,38 @@ def analyze_one_video(video_path: Path, name: str, product: str, price: str, cro
     print("   - 下一步：1) 把压缩视频拖进网页 upload.html (videos/)；2) GitHub Desktop 点 Commit -> Push，30 秒刷新全员网站！")
 
 
+def _walk_clean_data(obj, skip_keys=()):
+    if isinstance(obj, dict):
+        return {k: (v if k in skip_keys else _walk_clean_data(v, skip_keys)) for k, v in obj.items()}
+    if isinstance(obj, list):
+        return [_walk_clean_data(v, skip_keys) for v in obj]
+    if isinstance(obj, str):
+        return clean_display_text(obj)
+    return obj
+
+
 def re_evaluate_sessions(sids: list, kb_path: Path = None):
-    """使用最新 kb_rules.json 对已入库场次重新跑规则打分、光学阈值复核、同类型标杆对照与 Prompt Dry-run 校验。"""
+    """使用最新 kb_rules.json 对已入库场次重新跑规则打分、光学阈值复核、同类型标杆对照与结构化诊断升级。"""
     kb = load_kb_rules(kb_path)
     ov_path = SITE_ROOT / "data" / "overview.js"
     lt_path = SITE_ROOT / "data" / "lighting_kb.js"
+    se_path = SITE_ROOT / "data" / "scene_elements_kb.js"
     ov = load_js_var(ov_path)
     lt = load_js_var(lt_path)
+    se_kb_cur = load_js_var(se_path) if se_path.exists() else {"sessions": {}}
     lt_th = kb.get("lighting_rules", {}).get("thresholds", {})
     emo_th = kb.get("emotion_rules", {}).get("thresholds", {})
 
-    print(f"\n🔄 启动 KB-as-Code 重评引擎 | 规则源: {kb.get('version')} ({KB_RULES_PATH.name}) | 目标场次: {sids}")
+    if len(sids) == 1 and str(sids[0]).lower() == "all":
+        sids = sorted(p.stem for p in (SITE_ROOT / "data" / "sessions_js").glob("*.js"))
+
+    print(f"\n启动 KB-as-Code 重评与内核升级 | 规则源: {kb.get('version')} ({KB_RULES_PATH.name}) | 目标场次: {len(sids)} 场")
     summary = []
     for sid in sids:
         sid = str(sid).strip().zfill(2)
         sess_path = SITE_ROOT / "data" / "sessions_js" / f"{sid}.js"
         if not sess_path.exists():
-            print(f"  ⚠️ 跳过 {sid}：未找到 {sess_path}")
+            print(f"  跳过 {sid}：未找到 {sess_path}")
             continue
         D = load_js_var(sess_path)
         meta = D["meta"]
@@ -2007,7 +2463,7 @@ def re_evaluate_sessions(sids: list, kb_path: Path = None):
         dur_min = max(0.5, float(meta.get("dur_s") or 600) / 60.0)
 
         old_v5 = meta.get("v5_score")
-        # 1) 严格用 kb_rules.json 重算 12 锚点
+        # 1) 严格用 kb_rules.json 重算 12 话术要点
         boards, new_v5 = score_anchors_from_kb(kb, utts, dur_min)
         flat_anchors = [it for b in boards for it in b["items"]]
         D["boards"] = boards
@@ -2015,7 +2471,7 @@ def re_evaluate_sessions(sids: list, kb_path: Path = None):
         meta["v5_score"] = new_v5
         meta["kb_rules_version"] = kb.get("version")
 
-        # 2) 用 kb_rules.json 最新光学阈值复核打光定档与改法
+        # 2) 用 kb_rules.json 最新光学阈值复核打光定档、改法与最优直播间参考
         lt_item = lt.get("sessions_31", {}).get(sid)
         old_lt_tier = lt_item.get("tier") if lt_item else None
         if lt_item and lt_item.get("pixel_metrics"):
@@ -2025,16 +2481,16 @@ def re_evaluate_sessions(sids: list, kb_path: Path = None):
             face_good = pm.get("face_lum", 0) >= float(lt_th.get("face_lum_good", 170))
             face_bad = pm.get("face_lum", 200) < float(lt_th.get("face_lum_bad", 148))
             if bg_good and face_good:
-                lt_item["tier"], lt_item["tier_cls"] = "标杆档（命中强有效特征）", "g"
+                lt_item["tier"], lt_item["tier_cls"] = "标杆档（命中有效特征）", "g"
             elif bg_bad and face_bad:
-                lt_item["tier"], lt_item["tier_cls"] = "高风险待改档（背暗/高饱和+面暗）", "r"
+                lt_item["tier"], lt_item["tier_cls"] = "重点整改档（背暗/高饱和+面暗）", "r"
             elif bg_bad:
                 lt_item["tier"], lt_item["tier_cls"] = "待调优档（背景偏暗或高饱和）", "y" if face_good else "r"
             else:
                 lt_item["tier"], lt_item["tier_cls"] = "稳健档（可微调）", "y"
             fixes = []
             if pm.get("bg_sat", 0) >= float(lt_th.get("bg_sat_bad", 42)):
-                fixes.append(f"优先降背景饱和度（实测 {pm['bg_sat']} ≥ {lt_th.get('bg_sat_bad',42)}，撤红墙/去杂乱贴片）")
+                fixes.append(f"优先降背景饱和度（实测 {pm['bg_sat']} ≥ {lt_th.get('bg_sat_bad',42)}，撤掉红墙与杂乱贴片）")
             if pm.get("bg_lum", 200) < float(lt_th.get("bg_lum_good", 170)):
                 fixes.append(f"补亮背景环境光（实测 {pm['bg_lum']} < {lt_th.get('bg_lum_good',170)}）")
             if pm.get("face_lum", 200) < float(lt_th.get("face_lum_good", 170)):
@@ -2043,16 +2499,37 @@ def re_evaluate_sessions(sids: list, kb_path: Path = None):
                 fixes.append(f"柔化主光降光比（实测 {pm['contrast']} > {lt_th.get('contrast_bad',2.08)}）")
             lt_item["fix"] = "；".join(fixes) if fixes else "本场光学物理指标已全部达标，保持现有布光机位即可。"
             lt_item["kb_rules_version"] = kb.get("version")
+            lt_item["best_design_ref"] = resolve_best_design_ref(meta)
+            lt_item = _walk_clean_data(lt_item)
+            lt["sessions_31"][sid] = lt_item
 
-        # 3) 同类型标杆对照（对比优先，慎给绝对分）
+        # 3) 同类型标杆对照
         bench_diff = eval_benchmark_diff_from_kb(kb, meta, boards, lt_item)
         D["benchmark_eval"] = bench_diff
         meta["benchmark_sid"] = bench_diff.get("benchmark_sid")
 
-        # 4) 刷新离线开播前 4 句话（严格对齐 ROI + 同类型标杆差距）
+        # 4) 分点化断单时段与结构化走势/人群匹配
+        ga = enrich_gap_analysis(D.get("gap_analysis") or {})
+        D["gap_analysis"] = ga
+        gaps = ga.get("gaps") or []
+        D["macro_analysis"] = build_structured_macro_analysis(
+            meta, (D.get("macro_analysis") or {}).get("round_scores") or [],
+            ga, D.get("peaks") or [], boards, existing_ma=D.get("macro_analysis"),
+        )
+        D["reliable_checks"] = build_reliable_check_items(meta)
+        se_item = (se_kb_cur.get("sessions") or {}).get(sid)
+        if not se_item and se_path.exists():
+            se_item = compute_scene_elements_local(sid, meta, D.get("keyframes", []), lt_item=lt_item, kb=kb)
+            if se_item:
+                merge_scene_elements_kb(sid, se_item)
+        D["direct_optimizations"] = build_direct_optimizations(
+            meta, boards, ga, D.get("peaks") or [], lt_item=lt_item, se_item=se_item, kb=kb,
+        )
+        D["best_design_ref"] = resolve_best_design_ref(meta)
+
+        # 5) 刷新离线开播前 4 句话
         top3 = bench_diff.get("top3_actions", [])
         miss_list = [it for it in flat_anchors if it["tier"] == "无"]
-        gaps = (D.get("gap_analysis") or {}).get("gaps") or []
         first_sec = int(gaps[0]["t0"]) if gaps else (int(utts[0]["t0"]) if utts else 0)
         D["pre_live_tips"] = [
             dict(
@@ -2064,45 +2541,37 @@ def re_evaluate_sessions(sids: list, kb_path: Path = None):
             dict(
                 cat="标杆对照 · 动作2", tone="warn" if len(top3) > 1 and top3[1]["prio"] >= 80 else "tip",
                 sec=first_sec, btn_lbl="查看详情",
-                headline=top3[1]["title"] if len(top3) > 1 else "巩固核心话术锚点",
+                headline=top3[1]["title"] if len(top3) > 1 else "巩固核心话术要点",
                 detail=f"{top3[1]['cmp']}｜{top3[1]['act']}" if len(top3) > 1 else ""
             ),
             dict(
                 cat="标杆对照 · 动作3", tone="tip",
                 sec=first_sec, btn_lbl="节奏参考",
-                headline=top3[2]["title"] if len(top3) > 2 else "拉开塑品与促单声学落差",
+                headline=top3[2]["title"] if len(top3) > 2 else "拉开讲品与促单语速音量落差",
                 detail=f"{top3[2]['cmp']}｜{top3[2]['act']}" if len(top3) > 2 else ""
             ),
             dict(
                 cat="卖点与画面调优", tone="warn" if len(miss_list) >= 2 else "ok",
-                sec=int(utts[min(5, len(utts)-1)]["t0"]) if utts else 0, btn_lbl="手卡补漏",
-                headline=(f"补齐 {len(miss_list)} 项漏讲锚点：" + "、".join(it["short"] for it in miss_list[:3])) if miss_list else "12 项核心锚点全覆盖，重点加深 80 分例证",
-                detail=(miss_list[0]["speak_tip"] or miss_list[0]["visual_tip"]) if miss_list else f"深度塑品 {meta.get('deep_pitch_pct')}%（标准≥{emo_th.get('deep_pitch_min_pct',25)}%），保持手卡配合。"
+                sec=int(utts[min(5, len(utts)-1)]["t0"]) if utts else 0, btn_lbl="手卡补充",
+                headline=(f"补齐 {len(miss_list)} 项未讲要点：" + "、".join(it["short"] for it in miss_list[:3])) if miss_list else "12 项话术要点全覆盖，重点加深 80 分例证",
+                detail=clean_display_text((miss_list[0]["speak_tip"] or miss_list[0]["visual_tip"]) if miss_list else f"深度讲品 {meta.get('deep_pitch_pct')}%（标准≥{emo_th.get('deep_pitch_min_pct',25)}%），保持手卡配合。")
             ),
         ]
 
-        # 5) 同步刷新真实业务循环轮次
+        # 6) 同步刷新真实业务循环轮次并做全域展示文案清洗（保留 utts 原话与 series 不误改）
         biz_rounds = segment_business_rounds(D)
         D["biz_rounds"] = biz_rounds
         meta["biz_round_cnt"] = len(biz_rounds)
         meta["avg_round_min"] = round(sum(r["dur_min"] for r in biz_rounds) / max(1, len(biz_rounds)), 1)
+        D["meta"] = _walk_clean_data(meta, skip_keys=("basename",))
+        D = _walk_clean_data(D, skip_keys=("utts", "series", "basename"))
 
-        # 5B) 若该场尚无 B2 场景要素分析，自动使用本地规则补齐并合入 scene_elements_kb.js（不覆盖人工精审基准）
-        se_path = SITE_ROOT / "data" / "scene_elements_kb.js"
-        if se_path.exists():
-            se_kb_cur = load_js_var(se_path)
-            if sid not in (se_kb_cur.get("sessions") or {}):
-                se_item = compute_scene_elements_local(sid, meta, D.get("keyframes", []), lt_item=lt_item, kb=kb)
-                if se_item:
-                    merge_scene_elements_kb(sid, se_item)
-
-        # 6) Dry-run 生成并落盘由 KB 驱动的 LLM Prompt（零 API 消耗即可校验）
-        prompt_txt = build_llm_prompt_from_kb(kb, meta, boards, gaps, utts, lt_item=lt_item, bench_diff=bench_diff)
+        # 7) Dry-run 生成并落盘由 KB 驱动的 LLM Prompt
+        prompt_txt = build_llm_prompt_from_kb(kb, D["meta"], boards, gaps, utts, lt_item=lt_item, bench_diff=bench_diff)
         WORK_DIR.mkdir(parents=True, exist_ok=True)
         prompt_file = WORK_DIR / f"prompt_dryrun_{sid}.txt"
         prompt_file.write_text(prompt_txt, encoding="utf-8")
 
-        # 6) 写回单场 sessions_js 与 overview.js 摘要
         sess_path.write_text(
             f'window.__UNIFIED_SESS = window.__UNIFIED_SESS || {{}};\nwindow.__UNIFIED_SESS["{sid}"] = '
             + json.dumps(D, ensure_ascii=False, separators=(",", ":")) + ";\n",
@@ -2113,6 +2582,8 @@ def re_evaluate_sessions(sids: list, kb_path: Path = None):
                 s_ov["v5_score"] = new_v5
                 s_ov["benchmark_sid"] = bench_diff.get("benchmark_sid")
                 s_ov["kb_rules_version"] = kb.get("version")
+                s_ov["trend_tag"] = D["meta"].get("trend_tag", s_ov.get("trend_tag"))
+                s_ov["crowd_fit_tag"] = D["meta"].get("crowd_fit_tag", s_ov.get("crowd_fit_tag"))
 
         rec = dict(
             sid=sid, name=meta["name"], tier=meta.get("tier_label"),
@@ -2126,13 +2597,13 @@ def re_evaluate_sessions(sids: list, kb_path: Path = None):
             prompt_chars=len(prompt_txt), prompt_file=str(prompt_file),
         )
         summary.append(rec)
-        print(f"  ✅ [{sid} {meta['name']}] 对标={rec['benchmark']} | 锚点: {old_v5}→{new_v5} (良{rec['good_cnt']}/及{rec['mid_cnt']}/漏{rec['miss_cnt']}) | 打光: {rec['new_lt']} | Prompt={rec['prompt_chars']}字")
-        for i, t in enumerate(rec["top3"], 1):
-            print(f"     动作{i}: {t}")
+        print(f"  [{sid} {meta['name']}] 对标={rec['benchmark']} | 话术: {old_v5}->{new_v5} (良{rec['good_cnt']}/及{rec['mid_cnt']}/缺{rec['miss_cnt']}) | 优化组={len(D['direct_optimizations'])} | 核验={len(D['reliable_checks'])}项")
 
+    ov = _walk_clean_data(ov, skip_keys=("basename",))
+    lt = _walk_clean_data(lt, skip_keys=("orig_img", "f1_mask_img", "clean_img", "img"))
     ov_path.write_text("window.__UNIFIED_OV = " + json.dumps(ov, ensure_ascii=False, separators=(",", ":")) + ";\n", encoding="utf-8")
     lt_path.write_text("window.__LIGHTING_KB = " + json.dumps(lt, ensure_ascii=False, indent=2) + ";\n", encoding="utf-8")
-    print(f"🎉 重评完成！已同步写回 sessions_js / overview.js / lighting_kb.js，Prompt Dry-run 已保存在 {WORK_DIR}")
+    print(f"重评与全库内核升级完成！已同步写回 sessions_js / overview.js / lighting_kb.js")
     return summary
 
 
@@ -2179,7 +2650,8 @@ def main():
     parser.add_argument("--price", default="直播间专享价", help="价格机制")
     parser.add_argument("--crowd", default="目标消费人群", help="目标人群")
     parser.add_argument("--skip-compress", action="store_true", help="跳过 540p 网页视频压缩")
-    parser.add_argument("--re-evaluate", default="", help="使用最新 data/kb_rules.json 重评指定场次（逗号分隔，如 32,33,34）")
+    parser.add_argument("--re-evaluate", default="", help="使用最新 data/kb_rules.json 重评指定场次（逗号分隔，或填 all 全量升级）")
+    parser.add_argument("--upgrade-all", action="store_true", help="使用最新判断内核批量重评并升级全库所有场次")
     parser.add_argument("--test-scene-el", default="", help="干跑测试本地 B2 场景要素规则引擎（逗号分隔场次，如 07,15,22,28,33，不写盘）")
     parser.add_argument("--rebuild-rounds", action="store_true", help="为全库所有场次批量生成真实业务循环轮次 biz_rounds")
     parser.add_argument("--kb-rules", default="", help="可选：指定自定义 kb_rules.json 路径")
@@ -2200,6 +2672,10 @@ def main():
 
     if args.rebuild_rounds:
         rebuild_all_business_rounds()
+        return
+
+    if args.upgrade_all:
+        re_evaluate_sessions(["all"], kb_path=Path(args.kb_rules) if args.kb_rules else None)
         return
 
     if args.re_evaluate.strip():
